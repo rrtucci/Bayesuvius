@@ -4,6 +4,381 @@
 \begin{document}
 
 
+\beq
+P(x^6)=
+\prod_{i=1}^6
+P(x_i|x_{pa(\rvx_i)})
+\eeq
+
+Let $ F_i=fam(\rvx_i)$
+
+\beq
+P(x_i|x_{pa(\rvx_i)})
+=
+\frac{1}
+{Z_i}
+\exp\left(
+\sum_{A\in \powset(F_i)}
+\cals_{A}(x_{F_i})
+\theta_A
+\right)
+\eeq
+For $A\subset F_i$
+
+\beq
+\cals_A(x_{F_i})=
+\prod_{j\in A} \delta^{x_j}_{1}=\delta^{x_A}_1
+\eeq
+For $B \subset F_i$,
+
+$
+1^{B} 0^{B^c}=$ element of $\bool^6$
+with 0 at $B^c$ locations and $1$ at $B$ locations
+\beqa
+\ln P_{\rvx_i|\rvx_{pa(\rvx_i)}}(1^B 0^{B^c})&=&
+\sum_{A\in \powset(F_i)}
+\cals_{A}(x_{F_i})
+\theta_A
+\\
+&=&
+\sum_{A\in \powset(F_i)}
+\delta_1^{x_A}\delta_1^{x_B} \delta_0^{x_{B^c}}
+\theta_A
+\\
+&=&
+\sum_{A\in \powset(F_i)}
+\indi(A\subset B)\theta_A
+\eeqa
+
+\beq
+\ell_B = 
+\ln P_{\rvx_i|\rvx_{pa(\rvx_i)}}(1^B 0^{B^c}),\quad
+(M_{F_i})_{B,A}= \indi(A\subset B)
+\eeq
+
+\beq
+\ell = M_{F_i}\theta
+\eeq
+
+\beq
+\ell_\eset=-\ln Z,\quad
+\cals_\eset(x_{F_i})=(M_{F_i})_{\eset,\eset}=1,
+\quad \theta_\eset = -\ln Z
+\eeq
+
+
+\hrule
+
+\beq
+\ln P_\rva(1^B 0^{B^c})=
+\sum_{A}\indi(A\subset B) \theta_A
+\eeq
+
+\beq
+\begin{array}{ll}
+B=\eset:& 
+\ln P_\rva(0)= \theta_\eset
+\\
+B=\rva:&
+\ln P_{\rva}(1)=\theta_\eset +
+\theta_{\rva}
+\end{array}
+\eeq
+
+\beq
+\begin{pmatrix}
+\ln\prob{\rva}{0}
+\\
+\ln\prob{\rva}{1}
+\end{pmatrix}
+=
+\underbrace{\begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}}_{\MM}
+\begin{pmatrix}
+\ptheta{\rva}{0}
+\\
+\ptheta{\rva}{1}
+\end{pmatrix}
+\eeq
+
+\beq
+\ptheta{\rva}{0}=\ln \prob{\rva}{0}
+,\quad
+\boxed{\ptheta{\rva}{1}= \ln \frac{\prob{\rva}{1}}
+{\prob{\rva}{0}}}
+\eeq
+
+
+
+
+
+
+
+\beqa
+\ln \prob{\rva}{a}&=&
+\theta_\eset + a \theta_\rva
+\\
+&=&
+\underbrace{\ptheta{\rva}{0}}
+_{-\ln Z_\rva} + 
+\underbrace{a}
+_{\cals_\rva} 
+\ptheta{\rva}{1}
+\eeqa
+
+Boxed $\theta$ parameters 
+are  chosen as 
+dofs. Non-boxed items are not considered  free parameters; they can be solved for from normalization conditions.$\prob{\rva}
+{0}$
+is the  probability of the 
+{\bf reference state} $\rva=0$.
+\hrule
+
+\beq
+\ln P_{\rvb|\rva}(1^B 0^{B^c})=
+\sum_{A}\indi(A\subset B) \theta_A
+\eeq
+
+\beq
+\begin{array}{ll}
+B=\eset:& 
+\ln P_{\rvb|\rva}(0|0)= \theta_\eset
+\\
+B=\rvb:&
+\ln P_{\rvb|\rva}(1|0)=\theta_\eset +
+\theta_{\rvb}
+\\
+B=\rva:&
+\ln P_{\rvb|\rva}(0|1)=\theta_\eset +
+\theta_{\rva}
+\\
+B=\rva\rvb:&
+\ln P_{\rvb|\rva}(1|1)=\theta_\eset +
+\theta_{\rva}
++\theta_\rvb 
++\theta_{\rva\rvb}
+\end{array}
+\eeq
+
+
+
+
+\beq
+\begin{pmatrix}
+\ln\prob{\rvb|\rva}{0|0}
+\\
+\ln\prob{\rvb|\rva}{1|0}
+\\
+\ln\prob{\rvb|\rva}{0|1}
+\\
+\ln\prob{\rvb|\rva}{1|1}
+\end{pmatrix}
+=
+\underbrace{\begin{pmatrix}
+1&0&0&0
+\\
+1&1&0&0
+\\
+1&0&1&0
+\\
+1&1&1&1
+\end{pmatrix}}_{\MM\otimes \MM}
+\begin{pmatrix}
+\ptheta{\rvb|\rva}{0|0}
+\\
+\ptheta{\rvb|\rva}{1|0}
+\\
+\ptheta{\rvb|\rva}{0|1}
+\\
+\ptheta{\rvb|\rva}{1|1}
+\end{pmatrix}
+\eeq
+
+\beq
+\ptheta{\rvb|\rva}{0|0}=
+\ln\prob {\rvb|\rva}
+{0|0}
+,\quad
+\ptheta{\rvb|\rva}{0|1}=
+\ln
+\frac{\prob{\rvb|\rva}
+{0|1}}
+{\prob{\rvb|\rva}
+{0|0}}
+\eeq
+
+
+
+\beq
+\boxed
+{\ptheta{\rvb|\rva}{1|a}=
+\ln
+\frac{\prob{\rvb|\rva}
+{1|a}}
+{\prob{\rvb|\rva}
+{0|a}}
+\quad
+\text{ for $a=0,1$}}
+\eeq
+\beqa
+\ln P_{\rvb|\rva}(b|a)
+&=&
+\theta_\eset +
+a\theta_{\rva}
++b\theta_\rvb 
++ab\theta_{\rva\rvb}
+\\
+&=&
+\underbrace{\ptheta{\rvb|\rva}{0|0} +
+a\ptheta{\rvb|\rva}{0|1}}_{-\ln Z_{\rvb|\rva}(a)}
++\underbrace{b}_{\cals_\rvb}
+\ptheta{\rvb|\rva}{1|0} 
++\underbrace{ab}_{\cals_{\rva\rvb}}
+\ptheta{\rvb|\rva}{1|1}
+\eeqa
+
+Boxed $\theta$ parameters 
+are  chosen as 
+dofs. Non-boxed items are  not considered free parameters; they can be solved for from normalization conditions.$\prob{\rvb|\rva}
+{0|a}$
+is the  probability of the 
+{\bf reference states} $\rvb=0, \rva=a$
+for $a=0,1$.
+
+
+\beq
+\boxed
+{\ptheta{\rvc|\rva}{1|a}=
+\ln
+\frac{\prob{\rvc|\rva}
+{1|a}}
+{\prob{\rvb|\rva}
+{0|a}}
+\quad
+\text{ for $a=0,1$}}
+\eeq
+
+\beq
+\boxed
+{\ptheta{\rvd|\rvb, \rvc}{1|b,c}=
+\ln
+\frac{\prob{\rvd|\rvb,\rvc}
+{1|b,c}}
+{\prob{\rvd|\rvb, \rvc}
+{0|b,c}}
+\quad
+\text{ for $b,c=0,1$}}
+\eeq
+
+\beq
+\boxed
+{\ptheta{\rve|\rvd}{1|d}=
+\ln
+\frac{\prob{\rve|\rvd}
+{1|d}}
+{\prob{\rve|\rvd}
+{0|d}}
+\quad
+\text{ for $d=0,1$}}
+\eeq
+
+\beq
+\boxed
+{\ptheta{\rvf|\rvc, \rve}{1|c,e}=
+\ln
+\frac{\prob{\rvf|\rvc,\rve}
+{1|c,e}}
+{\prob{\rvf|\rvc, \rve}
+{0|c,e}}
+\quad
+\text{ for $c,e=0,1$}}
+\eeq
+
+\beq
+\# dofs=
+1+2+2+4+2+4=15
+\eeq
+
+
+\hrule
+For one node families $F_i =\{\rvx\}$,
+\beq
+M_{F_i} =\MM=
+\begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\eeq
+Rows labelled $\powset(F_i)=(\eset, \rvx)$
+
+For two node families $F_i=\rvx\rvy$,
+\beq
+M_{F_i} =\MM\otimes \MM
+\eeq
+Rows labeled $\powset(F_i)=(\eset, \rvx, \rvy,\rvx\rvy)$
+
+
+For three node families $F_i=\rvx\rvy\rvz$,
+\beq
+M_{F_i} =\MM
+\otimes \MM
+\otimes \MM
+\eeq
+Rows labeled $\powset(F_i)=(\eset, \rvx, \rvy, \rvz, \rvx\rvy, \rvy\rvz, \rvx\rvz, \rvx\rvy\rvz)$
+
+\beq
+\MM^{-1}=
+\begin{pmatrix}
+1&0
+\\
+-1&1
+\end{pmatrix}
+\eeq
+
+\beq
+(\MM \otimes \MM)^{-1}=
+\MM^{-1} \otimes \MM^{-1}
+\eeq
+
+\beq
+(\MM \otimes \MM\otimes\MM)^{-1}=
+\MM^{-1} \otimes \MM^{-1}\otimes\MM^{-1}
+\eeq
+
+\beq
+\ptheta{\rva}{0}=\ln \prob{\rva}{0}
+,\quad
+\boxed{\ptheta{\rva}{1}= \ln \frac{\prob{\rva}{1}}
+{\prob{\rva}{0}}}
+\eeq
+
+
+\beq
+\ln P_{\rvb|\rva}(1^B 0^{B^c})=
+\delta^{x_{\eset}}_1 \ln\prob{\rvb|\rva}{0|0}
++\delta^{x_{\rva}}_1
+\ln \prob{\rvb|\rva}{0|1}
++
+\delta^{x_{\rvb}}_1 \ln\prob{\rvb|\rva}{1|0}
++\delta^{x_{\rva\rvb}}_1
+\ln \prob{\rvb|\rva}{1|1}
+\eeq
+
+
+\beq
+\ln \prob{\rva}{a}=
+\underbrace{\delta_1^a}_{1-\delta^a_0} \ln \prob{\rva}{0}
++\delta_0^a \ln \prob{\rva}{1}
+\eeq
+
+\beq
+\ln \prob{\rva}{a}
+= -\ln Z_\rva + \delta^a_0 \ptheta{\rva}{1}
+\eeq
 
 
 \end{document}

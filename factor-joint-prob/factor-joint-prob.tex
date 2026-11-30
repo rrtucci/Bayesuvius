@@ -118,7 +118,8 @@ P(x^6)&=
 \quad \phi_6(f, c, e)
 \end{align}
 The Ising model is an example of
-factorization into family hypergraph.
+factorization into family hypergraph if you define a family
+as a node and its nearest neighbors.
 
 PR of this factorization in Fig.\ref{fig-tab-fam-hyper}, Fig.\ref{fig-fact-g-fam-hyper}, and
 Fig.\ref{fig-facet-fam-hyper}
@@ -322,40 +323,51 @@ Factorization  of bnet in Fig.\ref{fig-2-boxes-bnet}:
 
 \beq
 P(x^6)=\frac{1}{Z}
-\prod_{i=1}^{15}
+\prod_{i}
 \exp\left(\cals_i(x^6)\theta_i
 \right)
 \eeq
 so
 
 \beq
-\ln P(x^6)=
-\sum_{i=1}^{15} \cals_i(x^6)\theta_i
--\ln Z
+\ln P(x^6)= -\ln Z +
+\sum_i \cals_i(x^6)\theta_i
 \label{eq-fed-fact-ln}
 \eeq
-were the {\bf statistics} $\cals_i(x^6)$ will be specified below.
+were the {\bf statistics span} $\{\cals_i(x^6)\}_i$ will be specified below.
 Eq.(\ref{eq-fed-fact-ln})
 is analogous to an
  expansion of $\ln P(x^6)$
-in terms  of a complete or over-complete orthonormal set, such a Fourier series. The
+in terms  of a complete orthogonal basis, such as a Fourier series. The
 complete set is finite because
 $\ln P(x^6)$ is finite and discrete and thus has a finite number of degrees of freedom.
+Not just any {statistics  span} 
+(set of  functions)
+will do, however. A special
+linear combination of the statistics span must 
+yield precisely $\ln P(x^6)$, not
+a linear combination 
+$\sum_i a_i\ln P(x^6_{i})$ with different $x^6_{i}\in  \bool^6$.
+ As we shall see,  for the 6 vertex 
+binary node bnet we are considering,
+this requires an over-complete
+statistics span of 18 functions, instead of the 16 we might have expected by counting degrees of freedom (dofs).
 
 PR of this factorization in Fig.\ref{fig-bnet-fed} and
 Fig.\ref{fig-facet-fed}.
 \begin{figure}[h!]
 $$
 \xymatrix@C=4pc@R=1pc{
+\rv{\theta}_0=-\ln Z\ar[dd]^{1}
 &\ul{\theta_1}\ar[ddl]|{\cals_1(x^6)}
 \\
 &\ul{\theta_2}\ar[dl]|{\cals_2(x^6)}
 \\
 \ln P(x^6)&\vdots
 \\
-&\ul{\theta_{15}}\ar[ul]|{\cals_{14}(x^6)}
+&\ul{\theta_{16}}\ar[ul]|{\cals_{16}(x^6)}
 \\
-&\ul{\theta_{15}}\ar[uul]|{\cals_{15}(x^6)}
+&\ul{\theta_{17}}\ar[uul]|{\cals_{17}(x^6)}
 }$$
 \caption{bnet PR of the FED factorization.}
 \label{fig-bnet-fed}
@@ -440,20 +452,14 @@ $(b)$ pair interactions (9 of them),
 number of interactions shown: $6+9+2=17$.}
 \label{fig-facet-fed}
 \end{figure}
-Let
 
-TPM = Transition probability matrix
 
- dofs=degrees of freedom
 
-The family of statistics functions  $\{\cals_i(x^6)\}_{i=1}^{17}$
- is
-far from unique. We will give two natural choices:
-TPM dofs statistics and interaction statistics.
 
 \hrule
 {\bf TPM dofs statistics:}
 
+TPM = Transition probability matrix
 \beq
 a=0:\quad \cals_1(x^6)=\delta^{a}_0,
 \eeq
@@ -542,6 +548,18 @@ and $\cals_{17}$ can also
 be understood as coming from the two new
 edges that arise from moralization.
 
+I've included this 
+statistics span 
+because it was the first one that came
+to my mind. However, there 
+is no simple combination
+of this {\bf statistics span}
+that yields $\ln P(x^6)$
+so it doesn't work! 
+Next, we give another statistics span that
+does work.
+If at first you don't succeed try again.
+
 \hrule
 {\bf Interaction statistics}
 
@@ -586,6 +604,7 @@ Define
 0^A 1^{A^c}=
 (\underbrace{0\ldots 0}_{A},
 \underbrace{1,\dots, 1}_{A^c})
+\in \bool^6
 \eeq
 For example,
 
@@ -614,7 +633,7 @@ as the matrix equation
 where $M$ is an $18\times 18$  matrix.
 
 To calculate what are the
-matrix elements of matrix $M$, note the following.
+matrix entries of $M$, note the following.
 For $A\subset nds(\calb)$,
 
 \beq
@@ -625,7 +644,7 @@ Thus
 
 \beq
 \ln P(0^B 1^{B^c})=\sum_{A\in \cali}\delta_0^{x_A}\indi
-(x=0^B 1^{B^c})\theta_A=
+(x^6=0^B 1^{B^c})\theta_A=
 \sum_{A\in \cali}
 \underbrace{\indi(A\subset B)}_
 {M_{B,A}}
@@ -637,9 +656,9 @@ Thus
 M_{B,A}= \indi(A\subset B)
 \eeq
 Note that $M$ is lower triangular
-with all elements along its diagonal
+with all entries along its diagonal
 equal to 1,
-and all elements
+and all entries
 under its diagonal equal
 to zero or one.
 
@@ -657,7 +676,8 @@ formula is discussed and proven in Section \ref{sec-mobius-inv}.}
 ChatGPT evaluated Eq.(\ref{eq-mob-inv-interaction-case}) using the Python package
 for symbolic algebra,
 SymPy, and assures me that the solution is as follows.
-For $\rvx, \rvy, \rvz\in nds(\calb)$,
+If $\rvx, \rvy, \rvz$ are
+distinct nodes of $\calb$, then
 
 {\bf self interactions (singletons)}
 \beq
