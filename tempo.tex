@@ -23,7 +23,7 @@ P(x_i|x_{pa(\rvx_i)})
 \theta_A
 \right)
 \eeq
-For $A\subset F_i$
+For $A\subset F_i$\footnote{Note that if $a\in \bool$, $\delta_0^a = a^C=1-a$ and $\delta_1^a=a$.}
 
 \beq
 \cals_A(x_{F_i})=
@@ -32,10 +32,10 @@ For $A\subset F_i$
 For $B \subset F_i$,
 
 $
-1^{B} 0^{B^c}=$ element of $\bool^6$
+1_{B} 0_{B^c}=$ element of $\bool^6$
 with 0 at $B^c$ locations and $1$ at $B$ locations
 \beqa
-\ln P_{\rvx_i|\rvx_{pa(\rvx_i)}}(1^B 0^{B^c})&=&
+\ln P_{\rvx_i|\rvx_{pa(\rvx_i)}}(1_B 0_{B^c})&=&
 \sum_{A\in \powset(F_i)}
 \cals_{A}(x_{F_i})
 \theta_A
@@ -52,7 +52,7 @@ with 0 at $B^c$ locations and $1$ at $B$ locations
 
 \beq
 \ell_B = 
-\ln P_{\rvx_i|\rvx_{pa(\rvx_i)}}(1^B 0^{B^c}),\quad
+\ln P_{\rvx_i|\rvx_{pa(\rvx_i)}}(1_B 0_{B^c}),\quad
 (M_{F_i})_{B,A}= \indi(A\subset B)
 \eeq
 
@@ -67,10 +67,12 @@ with 0 at $B^c$ locations and $1$ at $B$ locations
 \eeq
 
 
-\hrule
+\begin{enumerate}
+
+\item {\bf vertex  $\rva$:}
 
 \beq
-\ln P_\rva(1^B 0^{B^c})=
+\ln P_\rva(1_B 0_{B^c})=
 \sum_{A}\indi(A\subset B) \theta_A
 \eeq
 
@@ -135,10 +137,12 @@ dofs. Non-boxed items are not considered  free parameters; they can be solved fo
 {0}$
 is the  probability of the 
 {\bf reference state} $\rva=0$.
-\hrule
+
+
+\item {\bf vertex  $\rvb$:}
 
 \beq
-\ln P_{\rvb|\rva}(1^B 0^{B^c})=
+\ln P_{\rvb|\rva}(1_B 0_{B^c})=
 \sum_{A}\indi(A\subset B) \theta_A
 \eeq
 
@@ -232,8 +236,10 @@ a\theta_{\rva}
 +ab\theta_{\rva\rvb}
 \\
 &=&
-\underbrace{\ptheta{\rvb|\rva}{0|0} +
-a\ptheta{\rvb|\rva}{0|1}}_{-\ln Z_{\rvb|\rva}(a)}
+\underbrace{\ptheta{\rvb|\rva}{0|0}
+}_{-\ln Z_{\rvb}} +
+\underbrace{a}_{\cals_\rva}
+\ptheta{\rvb|\rva}{0|1}
 +\underbrace{b}_{\cals_\rvb}
 \ptheta{\rvb|\rva}{1|0} 
 +\underbrace{ab}_{\cals_{\rva\rvb}}
@@ -248,7 +254,7 @@ is the  probability of the
 {\bf reference states} $\rvb=0, \rva=a$
 for $a=0,1$.
 
-
+\item {\bf vertex  $\rvc$:}
 \beq
 \boxed
 {\ptheta{\rvc|\rva}{1|a}=
@@ -260,6 +266,28 @@ for $a=0,1$.
 \quad
 \text{ for $a=0,1$}}
 \eeq
+\item {\bf vertex  $\rvd$:}
+
+\beq
+[\ln \prob{\rvd|\rvb, \rvc}{d|bc}]
+=
+\MM\otimes\MM\otimes\MM [\ptheta{\rvd|\rvb,\rvc}{d|b,c}]
+\eeq
+
+\beq
+\ptheta{\rvd|\rvb,\rvc}{0|0,0}=
+\ln \prob{\rvd|\rvb,\rvc}{0|0,0}
+,\quad
+\ptheta{\rvd|\rvb,\rvc}{0|b,c}=
+\ln\frac{
+\prob{\rvd|\rvb,\rvc}{0|b,c}
+}{
+\prob{\rvd|\rvb,\rvc}{0|0,0}
+}
+\quad \text{for $(b,c)=
+(0,1), (1,0), (1,1)$}
+\eeq
+
 
 \beq
 \boxed
@@ -274,6 +302,46 @@ for $a=0,1$.
 \eeq
 
 \beq
+\ln \prob{\rvd|\rvb,\rvc}{d|b,c}=
+\theta_\eset
++
+\sum_{\rvx=\rvd, \rvb,\rvc}
+x\theta_\rvx
++
+\sum_{\rvx\rvy=\rvd\rvb,\rvd\rvc,\rvb\rvc
+}
+xy \theta_{\rvx\rvy}
++
+dbc \theta_{\rvd\rvb\rvc}
+\eeq
+
+\beq
+\begin{array}{lll}
+\cals_\eset = 1,
+& \theta_\eset = -\ln Z_{\rvd}&
+\\
+\cals_\rvx =x,
+&
+\theta_\rvx = \ptheta{\rvd|\rvb,\rvc}{1_{\rvx}\;0_{(\rvx)^c}}
+& \text{for $\rvx=\rvd, \rvb, \rvc$}
+\\
+\cals_{\rvx\rvy} =xy,
+&
+\theta_{\rvx\rvy} = \ptheta{\rvd|\rvb,\rvc}{1_{\rvx\rvy}\;0_{(\rvx\rvy)^c}}
+& \text{for $\rvx=\rvd\rvb,
+\rvd\rvc, \rvb\rvc$}
+\\
+\cals_{\rvd\rvb\rvc}=dbc,
+&
+\theta_{\rvd\rvb\rvc}=
+\ptheta{\rvd|\rvb,\rvc}{1|1,1}&
+\end{array}
+\eeq
+
+
+\item {\bf vertex  $\rve$:}
+
+\beq
 \boxed
 {\ptheta{\rve|\rvd}{1|d}=
 \ln
@@ -284,6 +352,7 @@ for $a=0,1$.
 \quad
 \text{ for $d=0,1$}}
 \eeq
+\item {\bf vertex  $\rvf$:}
 
 \beq
 \boxed
@@ -296,6 +365,7 @@ for $a=0,1$.
 \quad
 \text{ for $c,e=0,1$}}
 \eeq
+\end{enumerate}
 
 \beq
 \# dofs=
@@ -349,36 +419,97 @@ Rows labeled $\powset(F_i)=(\eset, \rvx, \rvy, \rvz, \rvx\rvy, \rvy\rvz, \rvx\rv
 \MM^{-1} \otimes \MM^{-1}\otimes\MM^{-1}
 \eeq
 
+\hrule
+Partition function
+
 \beq
-\ptheta{\rva}{0}=\ln \prob{\rva}{0}
+Z_\rva = \frac{1}{\prob{\rva}{0}}= \exp(-\ptheta{\rva}{0})
+\eeq
+
+\beq
+Z_\rvb = \frac{1}{\prob{\rvb|\rva}{0|0}}= \exp(-\ptheta{\rvb|\rva}{0|0})
 ,\quad
-\boxed{\ptheta{\rva}{1}= \ln \frac{\prob{\rva}{1}}
-{\prob{\rva}{0}}}
-\eeq
-
-
-\beq
-\ln P_{\rvb|\rva}(1^B 0^{B^c})=
-\delta^{x_{\eset}}_1 \ln\prob{\rvb|\rva}{0|0}
-+\delta^{x_{\rva}}_1
-\ln \prob{\rvb|\rva}{0|1}
-+
-\delta^{x_{\rvb}}_1 \ln\prob{\rvb|\rva}{1|0}
-+\delta^{x_{\rva\rvb}}_1
-\ln \prob{\rvb|\rva}{1|1}
-\eeq
-
-
-\beq
-\ln \prob{\rva}{a}=
-\underbrace{\delta_1^a}_{1-\delta^a_0} \ln \prob{\rva}{0}
-+\delta_0^a \ln \prob{\rva}{1}
+Z_\rvc = \frac{1}{\prob{\rvc|\rva}{0|0}}= \exp(-\ptheta{\rvc|\rva}{0|0})
+,\quad
+Z_\rve = \frac{1}{\prob{\rve|\rvd}{0|0}}= \exp(-\ptheta{\rve|\rvd}{0|0})
 \eeq
 
 \beq
+Z_\rvd = \frac{1}{\prob{\rvd|\rvb,\rvc}{0|0,0}}=
+\exp( -\ptheta{\rvd|\rvb,\rvc}{0|0,0})
+,\quad
+Z_\rvf = \frac{1}{\prob{\rvf|\rvc,\rve}{0|0,0}}=
+\exp( -\ptheta{\rvf|\rvc,\rve}{0|0,0})
+\eeq
+
+\beq
+Z =\prod_{i=1}^6 Z_{\rvx_i}
+=
+\frac{1}{
+\prob{\rva,\rvb,\rvc,\rvd,\rve,\rvf}{0}}
+=
+\exp\left(-\sum_{i=1}^6
+\ptheta{\rvx_i|pa(\rvx_i)}{0|0}
+\right)
+\eeq
+\hrule
+Constraints
+
+\beqa
+1
+&=& \sum_a \prob{\rva}{a}
+\\
+&=&
+\sum_a
+\exp\left(
 \ln \prob{\rva}{a}
-= -\ln Z_\rva + \delta^a_0 \ptheta{\rva}{1}
+\right)
+\\ &=&
+\sum_a
+\exp\left(
+-\ln Z_\rva + a \theta^\rva_1
+\right)
+\\ &=&
+\frac{1}{Z_\rva}
+\sum_a \exp\left(
+a \theta^\rva_1
+\right)
+\eeqa
+
+\beq
+1 = \frac{1}{Z_\rvb}
+\sum_b \exp\left(
+a
+\ptheta{\rvb|\rva}{0|1}
++b
+\ptheta{\rvb|\rva}{1|0} 
++ab
+\ptheta{\rvb|\rva}{1|1}
+\right)
 \eeq
+same for the other nodes
+($\rvc, \rve$)
+with 2-member families.
+
+\beq
+1 = \frac{1}{Z_\rvd}
+\sum_d 
+\exp\left(
+\sum_{\rvx=\rvd, \rvb,\rvc}
+x\theta_\rvx
++
+\sum_{\rvx\rvy=\rvd\rvb,\rvd\rvc,\rvb\rvc
+}
+xy \theta_{\rvx\rvy}
++
+dbc \theta_{\rvd\rvb\rvc}
+\right)
+\eeq
+same for the other node ($\rvf$) with a 3-member family.
+\hrule
+Fisher Information metric
+
+
 
 
 \end{document}
