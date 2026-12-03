@@ -4,6 +4,9 @@
 \begin{document}
 
 
+The $\lodds(\;)$ (log-odds) and $Sm(\;)$ (sigmoid)
+functions are discussed in Section \ref{sec-smoid}.
+
 \beq
 P(x^6)=
 \prod_{i=1}^6
@@ -204,14 +207,20 @@ B=\rva\rvb:&
 \beq
 \ptheta{\rvb|\rva}{0|0}=
 \ln\prob {\rvb|\rva}
-{0|0}
-,\quad
+{0|0}=\ln P_0
+\eeq
+
+\beq
 \ptheta{\rvb|\rva}{0|1}=
 \ln
 \frac{\prob{\rvb|\rva}
 {0|1}}
 {\prob{\rvb|\rva}
-{0|0}}
+{0|0}}=
+\ln
+\frac{\prob{\rvb|\rva}
+{0|1}}
+{P_0}
 \eeq
 
 
@@ -223,7 +232,9 @@ B=\rva\rvb:&
 \frac{\prob{\rvb|\rva}
 {1|a}}
 {\prob{\rvb|\rva}
-{0|a}}
+{0|a}}=
+\lodds(\prob{\rvb|\rva}
+{1|a})
 \quad
 \text{ for $a=0,1$}}
 \eeq
@@ -276,17 +287,21 @@ for $a=0,1$.
 
 \beq
 \ptheta{\rvd|\rvb,\rvc}{0|0,0}=
-\ln \prob{\rvd|\rvb,\rvc}{0|0,0}
-,\quad
+\ln \prob{\rvd|\rvb,\rvc}{0|0,0}=\ln P_0
+\eeq
+
+\beq
 \ptheta{\rvd|\rvb,\rvc}{0|b,c}=
 \ln\frac{
 \prob{\rvd|\rvb,\rvc}{0|b,c}
 }{
 \prob{\rvd|\rvb,\rvc}{0|0,0}
 }
+=\ln \frac{\prob{\rvd|\rvb, \rvc}{0|b,c}}{P_0}
 \quad \text{for $(b,c)=
 (0,1), (1,0), (1,1)$}
 \eeq
+
 
 
 \beq
@@ -296,7 +311,9 @@ for $a=0,1$.
 \frac{\prob{\rvd|\rvb,\rvc}
 {1|b,c}}
 {\prob{\rvd|\rvb, \rvc}
-{0|b,c}}
+{0|b,c}}=
+\lodds(\prob{\rvd|\rvb,\rvc}
+{1|b,c})
 \quad
 \text{ for $b,c=0,1$}}
 \eeq
@@ -509,7 +526,367 @@ same for the other node ($\rvf$) with a 3-member family.
 \hrule
 Fisher Information metric
 
+\begin{enumerate}
 
+\item{\bf block for vertex $\rva$}
+
+\beq
+P(a|\theta_\rva)=
+\frac{1}{Z_\rva}e^{a\theta_\rva}=
+1-Sm(-a\theta_\rva)
+\eeq
+
+\beq
+Z_\rva = 1 + e^{\theta\rva}=
+\frac{1}{\prob{\rva}{0}}
+\eeq
+Let
+
+\beq
+LL_a = \ln P(a|\theta_\rva)
+\eeq
+
+\beq
+LL_a = a\theta_\rva -\ln Z_\rva
+\eeq
+
+\beq
+\partial_{\theta_\rva}LL_a=
+a -\frac{1}{Z_\rva}e^{\theta_\rva}
+=
+a - P(1|\theta_\rva)=
+a -(1-Sm(-\theta_\rva))
+\eeq
+
+\beq
+\partial_{\theta_\rva}^2LL_a=
+Sm(-\theta_\rva)(1-Sm(-\theta_\rva))
+=
+Sm(-\theta_\rva)Sm^C(-\theta_\rva)
+\eeq
+
+\beq
+\metric_{\theta_\rva\theta_\rva}=
+E_{\rva}\left[\partial_{\theta_\rva}^2LL_a\right]=
+Sm(-\theta_\rva)Sm^C(-\theta_\rva)
+\eeq
+
+\item {\bf block for vertex $\rvb$}
+
+\beqa
+P(a, b|\theta_\rva, \theta_\rvb, \theta_{\rva\rvb})&=&
+P(b|a, \theta_\rvb, \theta_{\rva\rvb})P(a|\theta_\rva)
+\\
+&=&
+\frac{1}{Z_{\rvb|\rva}(a)}
+\exp\left(
+b(\theta_\rvb +a\theta_{\rva\rvb})
+\right)
+\frac{1}{Z_\rva}\exp \left( a \theta_\rva\right)
+\eeqa
+
+\beq
+Z_\rva= 1 + e^{\theta_\rva}=
+\frac{1} {\prob{\rva}{0}}
+\eeq
+
+\beq
+Z_{\rvb|\rva}(a)= 1  + e^{\theta_\rvb + a\theta{\rva\rvb}}
+=
+\frac{1}{\prob{\rvb|\rva}{0|a}}
+\eeq
+
+Let 
+\beq
+LL_{b|a}= \ln P( b|a, \theta_\rvb, \theta_{\rva\rvb})
+\eeq
+
+\beq
+LL_{b|a}=
+-\ln(Z_{\rvb|\rva}(a))+
+b(\theta_\rvb + a \theta_{\rva\rvb})
+\eeq
+Let 
+
+\beq
+\lam_{b|a}=
+LL_{b|a} + \ln Z_{\rvb|\rva}(a)=
+b(\theta_\rvb + a\theta_{\rva\rvb})
+\eeq
+
+\beq
+\lam_{b|a}=
+LL_{b|a} + \ln Z_{\rvb|\rva}(a)=
+\ln P(b|a) - \ln P(0|a)= \ln \frac{P(b|a)}{P(0|a)}
+\eeq
+
+\beq
+\lam_{1|a} = \ln \frac{
+\prob{\rvb|\rva}{1|a}
+}
+{\prob{\rvb|\rva}{0|a}
+}=
+\lodds(\prob{\rvb|\rva}{1|a})
+\eeq
+
+\beq
+\left\{
+\begin{array}{l}
+\lam_{1|0}= \theta_\rvb
+\\
+\lam_{1|1} = \theta_\rvb + \theta_{\rva\rvb}
+\end{array}
+\right.
+\eeq
+
+\beq
+\MM =
+\begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix},\quad
+\MM^{-1}= \begin{pmatrix}
+1&0
+\\
+-1&1
+\end{pmatrix}
+\eeq
+
+\beq
+\lam =\begin{pmatrix}
+\lam_{1|0} \\ \lam_{1|1}
+\end{pmatrix},\quad
+\theta =\begin{pmatrix}
+\theta_\rvb \\ \theta_{\rva\rvb}
+\end{pmatrix}
+\eeq
+
+\beq
+\lam = \MM \theta,\quad \theta = \MM^{-1}
+\lam
+\eeq
+
+\beq
+\theta_\rvb = \lam_{1|0}=\lodds(\prob{\rvb|\rva}{1|0})
+\eeq
+
+\beq
+\theta_{\rva\rvb}=
+\lam_{1|1}-\lam_{1|0}=
+\lodds(\prob{\rvb|\rva}{1|1})
+-
+\lodds(\prob{\rvb|\rva}{1|0})
+\eeq
+
+
+\beq
+\ln P(a,b)=
+\ln P(a) +\ln P(b|a)=
+\left\{
+\begin{array}{l}
+-\ln Z_\rva  + 
+a\theta_\rva 
+\\-\ln Z_{\rvb|\rva}(a)
++ b(\theta_\rvb + a \theta_{\rva\rvb})
+\end{array}
+\right.
+\eeq
+
+\beq
+\partial_{\theta_\rva}\partial_{\theta_\rvb}\ln P(a,b)=
+\partial_{\theta_\rva}\partial_{\theta_{\rva\rvb}}\ln P(a,b)=0
+\eeq
+so $\ln P(a,b)$
+leads to a 2 block Fisher metric
+composed of a $1\times1$ block for $\ln P(a)$
+and a $2\times 2$ block for $\ln P(b|a)$.
+We've  already 
+calculated the
+$1\times 1$ block 
+when we calculated the
+Fisher metric for the $\rva$ vertex,
+so now let's work on the $2\times 2$ block.
+
+Let 
+
+\beq
+LL_{b|a}= \ln P(b|a, \theta_\rvb, \theta_{\rva\rvb})
+= -\ln Z_{\rvb|\rva}(a)
++ b(\theta_\rvb + a \theta_{\rva\rvb})
+\eeq
+
+\beqa
+\partial_{\theta_{\rvb}}LL_{b|a}
+&=&
+b -
+\frac{
+\exp(\theta_\rvb + a \theta_{\rva\rvb})
+} {Z_{\rvb|rva}(a)}
+\\
+&=&
+a -(1-Sm(-\theta_\rvb - a \theta_{\rva\rvb}))
+\eeqa
+
+\beq
+\boxed{\partial_{\theta_\rvb}^2LL_{b|a}=-Sm(-\theta_\rvb-a\theta_{\rva\rvb})Sm^C(-\theta_\rvb-a\theta_{\rva\rvb})=
+-V(-\theta_\rvb-a\theta_{\rva\rvb})}
+\eeq
+where
+
+\beq
+V(x) = Sm(x)(1-Sm(x))= Sm(x)Sm^C(x)
+\eeq
+
+\beqa
+\partial_{\theta_{\rva\rvb}}LL_{b|a}
+&=&
+ab
+-a\frac{
+\exp(\theta_\rvb + a \theta_{\rva\rvb})
+}{Z_{\rvb|\rva}(a)}
+\\
+&=&
+ab
+-a(1-Sm(
+-\theta_\rvb -a\theta_{\rva\rvb})
+)
+\eeqa
+
+\beq
+\boxed{\partial_{\theta_{\rva\rvb}}^2LL_{b|a}
+=
+-aV(-\theta_\rvb-a\theta_{\rva\rvb})}
+\eeq
+
+\beq
+\boxed{\partial_{\theta_{\rva\rvb}}
+\partial_{\theta_\rvb}
+LL_{b|a}
+=
+- \underbrace{a^2}
+_a
+V(-\theta_\rvb-a\theta_{\rva\rvb})}
+\eeq
+
+Let
+
+\beq
+V_0 = V(-\theta_{\rvb}),
+\quad
+V_1 = V(-\theta_\rvb-\theta_{\rva\rvb})
+\eeq
+
+\beq
+\metric_{\theta_\rvb\theta_\rvb}
+= -E[\partial_{\theta_\rvb}^2LL_{b|a}]=
+\prob{\rva}{0}
+V_0 +
+\prob{\rva}{1}V_1
+\eeq
+
+\beq
+\metric_{\theta_{\rva\rvb}\theta_{\rva\rvb}}
+=-E[
+\partial_{\theta_{\rva\rvb}}^2LL_{b|a}
+]=\prob{\rva}{1}V_1
+\eeq
+
+\beq
+\metric_{\theta_{\rva\rvb}\theta_{\rvb}}
+=-E[
+\partial_{\theta_{\rva\rvb}}
+\theta_{\rvb}
+LL_{b|a}
+]=\prob{\rva}{1}V_1
+\eeq
+
+\beq
+\metric_\theta=
+\begin{pmatrix}
+\prob{\rva}{0}
+V_0 +
+\prob{\rva}{1}V_1
+&
+\prob{\rva}{1}V_1 
+\\
+\prob{\rva}{1}V_1 
+& \prob{\rva}{1}V_1 
+\end{pmatrix}
+\eeq
+
+\beq
+W= diag(w_0,w_1)
+\eeq
+
+\beqa
+\MM^T WM
+&=&
+\begin{pmatrix}
+1&1
+\\
+0&1
+\end{pmatrix}
+\begin{pmatrix}
+w_0&0
+\\
+0&w_1
+\end{pmatrix}
+\begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\\
+&=&
+\begin{pmatrix}
+1&1
+\\
+0&1
+\end{pmatrix}
+\begin{pmatrix}
+w_0&0
+\\
+w_1&w_1
+\end{pmatrix}
+\\
+&=&
+\begin{pmatrix}
+w_0+w_1&w_1
+\\
+w_1&w_1
+\end{pmatrix}
+\eeqa
+
+\beq
+w_0 = \prob{\rva}{0}
+V_0
+,\quad
+w_1=\prob{\rva}{1}
+V_1
+\eeq
+
+\beq
+d\lam = \MM d\theta
+\eeq
+
+\beq (ds)^2 =
+d\theta^T  
+\MM^T W \MM d\theta=
+d\lam^T W d\lam
+\eeq
+
+\beq
+(ds)^2 = 
+w_0 (d\lam_0)^2
+ + w_1 (d\lam_1)
+^2\eeq
+
+
+
+
+
+\end{enumerate}
 
 
 \end{document}
