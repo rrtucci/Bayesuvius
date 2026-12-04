@@ -1,6 +1,7 @@
 
 \documentclass[12pt]{report}
 \input{bayesuvius.sty}
+
 \begin{document}
 
 
@@ -578,12 +579,14 @@ P(a, b|\theta_\rva, \theta_\rvb, \theta_{\rva\rvb})&=&
 P(b|a, \theta_\rvb, \theta_{\rva\rvb})P(a|\theta_\rva)
 \\
 &=&
-\frac{1}{Z_{\rvb|\rva}(a)}
+\frac{1}{Z_\rvb(a)}
 \exp\left(
 b(\theta_\rvb +a\theta_{\rva\rvb})
 \right)
 \frac{1}{Z_\rva}\exp \left( a \theta_\rva\right)
 \eeqa
+
+
 
 \beq
 Z_\rva= 1 + e^{\theta_\rva}=
@@ -591,32 +594,46 @@ Z_\rva= 1 + e^{\theta_\rva}=
 \eeq
 
 \beq
-Z_{\rvb|\rva}(a)= 1  + e^{\theta_\rvb + a\theta{\rva\rvb}}
+Z_\rvb(a)= 1  + e^{\theta_\rvb + a\theta{\rva\rvb}}
 =
 \frac{1}{\prob{\rvb|\rva}{0|a}}
 \eeq
 
+
+
 Let 
+
+\beq
+X_a = (1, a)^T,\quad
+\theta = (\theta_\rvb, \theta_{\rva\rvb})^T
+\eeq
+
+
 \beq
 LL_{b|a}= \ln P( b|a, \theta_\rvb, \theta_{\rva\rvb})
 \eeq
 
+
 \beq
 LL_{b|a}=
--\ln(Z_{\rvb|\rva}(a))+
-b(\theta_\rvb + a \theta_{\rva\rvb})
+-\ln(Z_\rvb(a))+
+b X_a\cdot \theta
 \eeq
 Let 
 
 \beq
 \lam_{b|a}=
-LL_{b|a} + \ln Z_{\rvb|\rva}(a)=
-b(\theta_\rvb + a\theta_{\rva\rvb})
+LL_{b|a} + \ln Z_\rvb(a)=
+bX_a\cdot\theta
 \eeq
+
+
+
+
 
 \beq
 \lam_{b|a}=
-LL_{b|a} + \ln Z_{\rvb|\rva}(a)=
+LL_{b|a} + \ln Z_\rvb(a)=
 \ln P(b|a) - \ln P(0|a)= \ln \frac{P(b|a)}{P(0|a)}
 \eeq
 
@@ -629,12 +646,14 @@ LL_{b|a} + \ln Z_{\rvb|\rva}(a)=
 \lodds(\prob{\rvb|\rva}{1|a})
 \eeq
 
+
+
 \beq
 \left\{
 \begin{array}{l}
-\lam_{1|0}= \theta_\rvb
+\lam_{1|0}= \theta_\rvb = X_0\cdot \theta
 \\
-\lam_{1|1} = \theta_\rvb + \theta_{\rva\rvb}
+\lam_{1|1} = \theta_\rvb + \theta_{\rva\rvb}=X_1\cdot \theta
 \end{array}
 \right.
 \eeq
@@ -667,6 +686,8 @@ LL_{b|a} + \ln Z_{\rvb|\rva}(a)=
 \lam
 \eeq
 
+
+
 \beq
 \theta_\rvb = \lam_{1|0}=\lodds(\prob{\rvb|\rva}{1|0})
 \eeq
@@ -687,8 +708,8 @@ LL_{b|a} + \ln Z_{\rvb|\rva}(a)=
 \begin{array}{l}
 -\ln Z_\rva  + 
 a\theta_\rva 
-\\-\ln Z_{\rvb|\rva}(a)
-+ b(\theta_\rvb + a \theta_{\rva\rvb})
+\\-\ln Z_\rvb(a)
++ b X_a\cdot \theta
 \end{array}
 \right.
 \eeq
@@ -712,25 +733,26 @@ Let
 
 \beq
 LL_{b|a}= \ln P(b|a, \theta_\rvb, \theta_{\rva\rvb})
-= -\ln Z_{\rvb|\rva}(a)
-+ b(\theta_\rvb + a \theta_{\rva\rvb})
+= -\ln Z_\rvb(a)
++ b X_a\cdot \theta
 \eeq
+
 
 \beqa
 \partial_{\theta_{\rvb}}LL_{b|a}
 &=&
 b -
 \frac{
-\exp(\theta_\rvb + a \theta_{\rva\rvb})
-} {Z_{\rvb|rva}(a)}
+\exp(X_a\cdot \theta)
+} {Z_{\rvb}(a)}
 \\
 &=&
-a -(1-Sm(-\theta_\rvb - a \theta_{\rva\rvb}))
+a -(1-Sm(-X_a\cdot \theta))
 \eeqa
 
 \beq
-\boxed{\partial_{\theta_\rvb}^2LL_{b|a}=-Sm(-\theta_\rvb-a\theta_{\rva\rvb})Sm^C(-\theta_\rvb-a\theta_{\rva\rvb})=
--V(-\theta_\rvb-a\theta_{\rva\rvb})}
+\boxed{\partial_{\theta_\rvb}^2LL_{b|a}=-Sm(-X_a\cdot \theta)Sm^C(-X_a\cdot \theta)=
+-V(-X_a\cdot \theta)}
 \eeq
 where
 
@@ -743,20 +765,20 @@ V(x) = Sm(x)(1-Sm(x))= Sm(x)Sm^C(x)
 &=&
 ab
 -a\frac{
-\exp(\theta_\rvb + a \theta_{\rva\rvb})
-}{Z_{\rvb|\rva}(a)}
+\exp(X_a\cdot \theta)
+}{Z_\rvb(a)}
 \\
 &=&
 ab
 -a(1-Sm(
--\theta_\rvb -a\theta_{\rva\rvb})
+-X_a\cdot \theta)
 )
 \eeqa
 
 \beq
 \boxed{\partial_{\theta_{\rva\rvb}}^2LL_{b|a}
 =
--aV(-\theta_\rvb-a\theta_{\rva\rvb})}
+-aV(-X_a\cdot \theta)}
 \eeq
 
 \beq
@@ -766,16 +788,23 @@ LL_{b|a}
 =
 - \underbrace{a^2}
 _a
-V(-\theta_\rvb-a\theta_{\rva\rvb})}
+V(-X_a\cdot \theta)}
 \eeq
 
 Let
 
 \beq
-V_0 = V(-\theta_{\rvb}),
-\quad
-V_1 = V(-\theta_\rvb-\theta_{\rva\rvb})
+\left\{
+\begin{array}{l}
+V_0 = V(-X_0\cdot \theta)=V(-\lam_{1|0}),
+\\
+V_1 = V(-X_1\cdot \theta)=
+V(-\lam_{1|1})
+\end{array}
+\right.
 \eeq
+
+
 
 \beq
 \metric_{\theta_\rvb\theta_\rvb}
@@ -815,12 +844,60 @@ V_0 +
 \end{pmatrix}
 \eeq
 
+\begin{claim}
+Let
+
 \beq
-W= diag(w_0,w_1)
+X_a = (1, a)^T,\quad
+W=diag(w_0, w_1),\quad
+\MM= \begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\eeq
+Then
+\beq
+\sum_{a=0}^1 w_a
+X_a X_a^T = 
+\MM^T W \MM = 
+\sum_{a=0}^1w_a
+\begin{pmatrix}
+1 & a
+\\
+a & a
+\end{pmatrix}
 \eeq
 
+\end{claim}
+\proof
 \beqa
-\MM^T WM
+\sum_{a=0}^1 w_a
+X_a X_a^T&=&
+w_0
+\begin{pmatrix}
+1\\0
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&0
+\end{pmatrix}
+\\
+\mathstrut
+\end{matrix}
++
+w_1
+\begin{pmatrix}
+1\\1
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&1
+\end{pmatrix}
+\\
+\mathstrut
+\end{matrix}
+\\
 &=&
 \begin{pmatrix}
 1&1
@@ -839,24 +916,32 @@ w_0&0
 \end{pmatrix}
 \\
 &=&
-\begin{pmatrix}
-1&1
-\\
-0&1
-\end{pmatrix}
-\begin{pmatrix}
-w_0&0
-\\
-w_1&w_1
-\end{pmatrix}
-\\
-&=&
-\begin{pmatrix}
-w_0+w_1&w_1
-\\
-w_1&w_1
-\end{pmatrix}
+\MM^T W \MM
 \eeqa
+
+\beq
+\sum_{a=0}^1
+w_a X_a^T X_a
+=
+\sum_{a=0}^1
+w_a
+\begin{pmatrix}
+1& a
+\\
+a &a^2
+\end{pmatrix}
+=
+\sum_{a=0}^1
+w_a
+\begin{pmatrix}
+1& a
+\\
+a &a
+\end{pmatrix}
+\eeq
+\qed
+
+
 
 \beq
 w_0 = \prob{\rva}{0}
@@ -882,11 +967,396 @@ w_0 (d\lam_0)^2
  + w_1 (d\lam_1)
 ^2\eeq
 
+\item {\bf block for vertex $\rvd$}
+
+\beq
+\theta = 
+(\theta_\rvd, \theta_{\rvb\rvd}, \theta_{\rvc\rvd}, \theta_{\rvb\rvc\rvd})^T,
+\quad
+X_{b,c} = \underbrace{X_c}
+_{\begin{pmatrix}1\\c\end{pmatrix}}
+\otimes 
+\underbrace{X_b}
+_{\begin{pmatrix}1\\b\end{pmatrix}}
+=(1, b, c, bc)^T
+\eeq
+
+\beq
+P(d|b,c, \theta)
+=
+\frac{1}{Z_{\rvd|\rvb,\rvc}(b,c)}
+\exp\left(
+d X_{b,c}\cdot \theta
+\right)
+\eeq
+
+\beq
+Z_{\rvd}(b,c)=
+1+ \exp\left(
+X_{b,c}\cdot \theta
+\right)
+=
+\frac{1}{\prob{\rvd|\rvb,\rvc}{0|b, c}}
+\eeq
+
+\beq
+LL_{d|b,c}=
+\ln P(d|b,c,\theta)
+\eeq
+
+\beq
+LL_{d|b,c}=
+-\ln Z_\rvd(b,c)
++d X_{b,c}\cdot \theta
+\eeq
+
+\beq
+\lam_{d|b,c}=
+LL_{d|b,c}
++
+\ln Z_\rvd(b,c)=
+dX_{b,c}\cdot\theta
+\eeq
+
+\beq
+\lam_{d|b,c}=
+LL_{d|b,c} +
+\ln Z_\rvd(b,c)=
+\ln P(d|b,c)-
+\ln P(0|b,c)=
+\ln \frac{P(d|b,c)}
+{P(0|b,c)}
+\eeq
+
+\beq
+\lam_{1|b,c}=
+\ln
+\frac{
+\prob{\rvd|\rvb,\rvc}{1|b,c}
+}
+{
+\prob{\rvd|\rvb,\rvc}{0|b,c}
+}=
+\lodds(\prob{\rvd|\rvb,\rvc}{1|b,c})
+\eeq
+
+\beq
+\left\{
+\begin{array}{l}
+\lam_{1|0,0}=
+\theta_\rvd=X_{0,0}\cdot \theta
+\\
+\lam_{1|1,0}=
+\theta_\rvd
++\theta_{\rvb\rvd}=X_{1,0}\cdot \theta
+\\
+\lam_{1|0,1}=
+\theta_\rvd
++\theta_{\rvc\rvd}=X_{0,1}\cdot \theta
+\\
+\lam_{1|1,1}=
+\theta_\rvd
++\theta_{\rvb\rvd}
++\theta_{\rvc\rvd}
++\theta_{\rvb\rvc\rvd}
+=X_{1,1}\cdot \theta
+\end{array}
+\right.
+\eeq
+
+\beq
+\lam= 
+(\lam_{1|0,0},
+\lam_{1|1,0},
+\lam_{1|0,1},
+\lam_{1|1,1})^T
+\eeq
+
+\beq
+\lam = 
+\underbrace{
+\begin{pmatrix}
+1&0&0&0
+\\
+1&1&0&0
+\\
+1&0&1&0
+\\
+1&1&1&1
+\end{pmatrix}
+}_{
+\MM\otimes \MM}
+\theta
+\eeq
+
+\beq
+\lam = (\MM\otimes\MM) \theta, \quad \theta=(\MM^{-1}\otimes\MM^{-1})\lam
+\eeq
+
+\beq
+\theta = 
+\underbrace{
+\begin{pmatrix}
+1&0&0&0
+\\
+-1&1&0&0
+\\
+-1&0&1&0
+\\
+1&-1&-1&1
+\end{pmatrix}
+}_{
+\MM^{-1}\otimes \MM^{-1}}
+\lam
+\eeq
+
+\beq
+\left\{
+\begin{array}{l}
+\theta_\rvd= \lam_{1|0,0}
+\\
+\theta_{\rvb\rvd}=-\lam_{1|0,0}+\lam_{1|1,0}
+\\
+\theta_{\rvc\rvd}=
+-\lam_{1|0,0}+\lam_{1|0,1}
+\\
+\theta_{\rvb\rvc\rvd}
+=
+\lam_{1|0,0}
+-\lam_{1|1,0}
+-\lam_{1|0,0}
++\lam_{1|1,1}
+\end{array}
+\right.
+\eeq
+
+\beq
+LL_{d|b,c}=P(d|b,c, \theta)=  -\ln Z_\rvd(b,c) + d X_{b,c}\cdot \theta
+\eeq
+
+
+\beqa
+\partial_{\theta_\rvd}
+LL_{d|b,c}&=&
+d-\frac
+{
+\exp\left(
+X_{b,c}\cdot\theta
+\right)
+}
+{Z_\rvd(b,c)}
+\\
+&=&
+d- (1-Sm(-X_{b,c}\cdot \theta))
+\eeqa
+
+\beq
+\partial_{\theta_\rvd}^2LL_{d|b,c}=-Sm(-X_{b,c}\cdot \theta)Sm^C(-X_{b,c}\cdot \theta)=-V(-X_{b,c}\cdot \theta)
+\eeq
+
+\beqa
+\partial_{\theta_{\rvb\rvd}}
+LL_{d|b,c}&=&
+db-b\frac
+{
+\exp\left(
+X_{b,c}\cdot\theta
+\right)
+}
+{Z_\rvd(b,c)}
+\\
+&=&
+db- b(1-Sm(-X_{b,c}\cdot \theta))
+\eeqa
+
+\beq
+\partial_{\theta_{\rvb\rvd}}^2
+LL_{d|b,c}=
+-bV(
+-X_{b,c}\cdot\theta)
+\eeq
+
+\beq
+\partial_{\theta_{\rvc\rvd}}^2
+LL_{d|b,c}=
+-cV(
+-X_{b,c}\cdot\theta)
+\eeq
+
+\beq
+\partial_{\theta_{\rvb\rvc\rvd}}^2
+LL_{d|b,c}=
+-bcV(
+-X_{b,c}\cdot\theta)
+\eeq
+
+\beq
+\left\{
+\begin{array}{l}
+V_{0,0} = 
+V(-X_{0,0}\cdot \theta)
+=V(-\lam_{1|0,0}),
+\\
+V_{1,0} = V(-X_{1,0}\cdot \theta)=
+V(-\lam_{1|1,0})
+\\
+V_{0,1} = V(-X_{0,1}\cdot \theta)=
+V(-\lam_{1|0,1})
+\\
+V_{1,1} = V(-X_{1,1}\cdot \theta)=
+V(-\lam_{1|1,1})
+\end{array}
+\right.
+\eeq
+
+
+\begin{claim}
+Let
+
+\beq
+X_a = (1, a)^T,\quad
+W=diag(w_{0,0}, w_{1,0}, w_{0,1}, w_{1,1}),\quad
+\MM= \begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\eeq
+Then
+\beq
+\sum_{b=0}^1
+\sum_{c=0}^1 w_{b,c}
+X_{b,c} X_{b,c}^T = 
+(\MM \otimes \MM)^T W (\MM\otimes \MM) =
+\sum_{b=0}^1
+\sum_{c=0}^1 w_{b,c} 
+\begin{pmatrix}
+1\\b\\c\\bc
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&b&c&bc
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\eeq
+
+\end{claim}
+
+\proof
+
+\beqa
+\sum_{b=0}^1
+\sum_{c=0}^1 w_{b,c}
+X_{b,c} X_{b,c}^T &=&
+w_{0,0}
+\begin{pmatrix}
+1\\0\\0\\0
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1 &0&0&0
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\\
+&&+
+w_{1,0}
+\begin{pmatrix}
+1\\1\\0\\0
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1 &1&0&0
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\\
+&&+ 
+w_{0,1}
+\begin{pmatrix}
+1\\0\\1\\0
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1 &0&1&0
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\\
+&&+
+w_{1,1}
+\begin{pmatrix}
+1\\1\\1\\1
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1 &1&1&1
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\\
+&=&
+(\MM \otimes \MM)^T W (\MM\otimes \MM)
+\eeqa
+
+\beq
+w_{b,c} = \prob{\rvd|\rvb,\rvc}{1|b,c} V_{b,c}
+\eeq
+
+\beq
+\MM_2 = \MM\otimes \MM
+\eeq
+
+\beq
+d\lam = \MM_2 d\theta
+\eeq
+
+\beq (ds)^2 =
+d\theta^T  
+\MM^T_2 W \MM_2 d\theta=
+d\lam^T W d\lam
+\eeq
+
+\beq
+(ds)^2 = \sum_{b,c}
+w_{b,c} (d\lam_{b,c})^2
+\eeq
+
+\qed
 
 
 
 
 \end{enumerate}
+
+
+
 
 
 \end{document}
