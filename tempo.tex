@@ -1,4 +1,85 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 \documentclass[12pt]{report}
 \input{bayesuvius.sty}
 
@@ -1350,6 +1431,213 @@ w_{b,c} (d\lam_{b,c})^2
 
 \qed
 
+\hrule
+Expected values
+
+Suppose we want to evaluate the average
+of a function $f(a,b,c)$ of 3 vertices in a bnet with many more vertices than those 3.
+
+\beq
+\av{f(\rva,\rvb,\rvc)}=\sum_{a\in val(\rva)}
+\sum_{b\in val(\rvb)}
+\sum_{c\in val(\rvc)}
+f(a,b,c)P(a,b,c)
+\label{eq-uncond-exp}
+\eeq
+One can always Taylor expand $f(a,b,c)$
+and find the averages of all monomials
+of the form $\av{a^i b^j c^k}$ where $i, j, k\in \{ 0, 1, 2, \ldots\}$. Finding the averages of the monomials
+instead of $f(a,b,c)$
+is especially efficient
+when one has to find the average
+of not just a single function $f(a,b,c)$
+but rather a bunch of functions $\{f^{k}(a,b,c)\}_{k=1}^{K}$ where $K > 3$.
+
+If all
+the nodes are binary (i.e., have only 2 states)
+then we only need to find the averages 
+$\av{a^i b^j c^k}$ where $i, j, k\in \bool$.
+because $a^i=a$ for $i=2,3,4, \ldots$.
+In that case, $f(a,b,c)$ can be expressed 
+\ul{exactly} as
+
+\beq
+f(a,b,c)= \sum_{i=0}^1 \sum_{j=0}^1
+\sum_{k=0}^1 f_{ijk}a^i b^j c^k
+\eeq
+
+To calculate averages such as $\av{\rva^i \rvb^j \rvc^k}$, we can use {\bf global (i.e., independent of $a,b,c$) partition functions }
+with \qt{sources} $\calj_\rva, \calj_\rvb, \calj_\rvc$
+as follows.
+Suppose 
+
+\beq
+P(a,b,c)= \frac{\phi_{\rva,\rvb,\rvc}(a,b,c)}{Z_0}
+\eeq
+Hence
+
+\beq
+Z_0  = \sum_{a,b,c}\phi_{\rva,\rvb,\rvc}(a,b,c)
+\eeq
+Define
+
+\beq
+Z  = \sum_{a,b,c}
+\phi_{\rva,\rvb,\rvc}(a,b,c)
+\exp(a \calj_\rva + b \calj_\rvb + c \calj_\rvc)
+\eeq
+Then
+
+\beq
+\av{\rva^i \rvb^j \rvc^k}
+=
+[\partial_{\calj_\rva}^i
+\partial_{\calj_\rvb}^j
+\partial_{\calj_\rvc}^k
+\ln Z]_{\calj_\rva=\calj_\rvb=\calj_\rvc=0}
+\eeq
+
+{Global partition functions} $Z_0$ and $Z$
+assume a single FED for $P(a,b,c)$.
+global partition functions are not  available in our 
+parametrization of $P(a,b,c)$ 
+where a different FED is used for each node
+transition probability $P(x_i|x_{pa(\rvx_i)})$
+. In that case we have a different {\bf local partition} function $Z_{\rvx_i}(x_{pa(\rvx_i)})$
+for each node $\rvx_i$.
+Local partition functions can
+only be used to find conditional 
+expected values.
+
+\beq
+P(a|b,c)= \frac{\phi_{\rva|\rvb,\rvc}(a,b,c)}{Z_0(b,c)}
+\eeq
+
+\beq
+Z_0(b,c)  = \sum_{a}\phi_{\rva|\rvb,\rvc}(a|b,c)
+\eeq
+Define
+
+\beq
+Z(b,c)  = \sum_{a}
+\phi_{\rva|\rvb,\rvc}(a|b,c)
+\exp(a \calj_\rva)
+\eeq
+Then
+
+\beq
+E_{\rva|b,c}[\rva^i]
+=
+[\partial_{\calj_\rva}^i
+\ln Z]_{\calj_\rva=0}
+\eeq
+
+Note that use of partition functions,
+whether local or global,
+requires that one calculate the parameters
+$\theta$ in terms of the
+node transition probabilities
+matrices (TPM)
+$P(x_i|x_{ps(\rvx_i)})$,
+which for bnets,
+are the
+data that we are given
+initially for any bnet calculation.
+
+If one wants to calculate 
+unconditional expected values,
+it's easier to use
+Eq.(\ref{eq-uncond-exp})
+directly and, thus,  to
+forgo altogether the
+local partition functions 
+and the onerous task of 
+calculating the $\theta$ 
+parameters in terms of the TPM.
+In that case, one must calculate
+$P(a,b,c)$.
+
+\beq
+P(a,b,c)=\sum_{x_{\{\rva,\rvb,\rvc\}^c}}
+\prod_{i\in V}P(x_i | x_{pa(\rvx_i)})
+\eeq
+Actually, one does not
+need to multiply 
+$P(x_i | x_{pa(\rvx_i)})$
+for all vertices $i\in V$
+of the bnet.
+One need  only include the nodes
+which are in the Markov Blanket (MB)
+of the nodes $\rva,\rvb,\rvc$. If the bnet
+has a huge number of vertices, this
+reduces considerably the number of sums one must perform, from a sum over every node
+to a sum over a single Markov Blanket (of the multinode $(\rva, \rvb, \rvc))$.\footnote{MB are discussed in Chapter \ref{ch-mblanket}}
+
+Example. Consider the bnet
+
+
+\beq
+\xymatrix{
+\rvz_2\ar[d] 
+&\rvz_3\ar[l]
+\\
+\rvz_1
+&\rva\ar[l]
+&\rvx_1\ar[l]
+&\rvx_2\ar[l]
+}
+\eeq
+
+Note that
+
+\beqa
+\av{f(\rva)}&=&
+\bcen
+\xymatrix{
+\color{red}\sum z_2\ar[d] 
+&\sum P z_3\ar[l]
+\\
+\color{red}\sum z_1
+&\color{red}\sum f(a) a\ar[l]
+&\color{red}\sum x_1\ar[l]
+&\sum P x_2\ar[l]
+}
+\ecen
+\\
+&=&
+\bcen
+\xymatrix{
+\color{red}\sum z_2\ar[d] 
+&
+\\
+\color{red}\sum z_1
+&\color{red}\sum f(a) a\ar[l]
+&\color{red}\sum x_1\ar[l]
+&
+}
+\ecen
+\label{eq-bnet-inst-mb}
+\eeqa
+The MB of $\rva$ in this example is:
+$\{\rvz_2, \rvz_1,\rvx_1\}$
+(parents of $\rva$, children of $\rva$, and parents, except $\rva$, of children of $\rva$), and
+these are precisely the nodes,
+besides $\rva$, that we 
+are forced to keep
+when evaluating $\av{f(\rva)}$. 
+Nodes $\rvx_3$ and $\rvx_2$,
+when summed over,
+disappear from  the bnet instantiation
+Eq.(\ref{eq-bnet-inst-mb}).
+
+More generally,
+
+\beq
+\av{f(\rva, \rvb,\rvc)} = 
+\sum_{a,b,c}
+f(a,b,c)
+\sum_{x_{MB(\rva,\rvb,\rvc)}}P(a,b,c, x_{MB(\rva,\rvb,\rvc)})
+\eeq
 
 
 
