@@ -23,24 +23,26 @@ Connection 1-forms
 \caption{xx}
 \label{tab-zero-connection--6vertex-eg}
 \end{table}
+$s=source$, $target$
+If $\rvs$ is upstream of $\rvt$ (i.e., $\rvs $ is an ancestor of $\rvt$)
 
-
-\beqa
-\wul{\omega\indices{^{\rvb|x_{pa(\rvb)}}
-_{\rva|x_{pa(\rva)}}
+\begin{align}
+\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}
+_{\rvs|x_{pa(\rvs)}}
 }
 }
-&=&
-P(x_{pa(\rva)}|x_{pa(\rvb)})
+&=
+P(x_{pa(\rvs)}|x_{pa(\rvt)})
 \left(
-P(\rva=1|x_{pa(\rva)},  x_{pa(\rvb)} )-
-P(\rva=1|x_{pa(\rva)})
+P(\rvs=1|x_{pa(\rvs)},  x_{pa(\rvt)} )-
+P(\rvs=1|x_{pa(\rvs)})
 \right)
+\frac{\wul{\chi^{\rvt|x_{pa(\rvt)}}}}{2\sqrt{w_{\rvs|pa(\rvs)}}}
 \\
-&=&
+&=
 \bcen
 \xymatrix{
-x_{pa(\rva)}
+x_{pa(\rvs)}
 \\
 x_{pa(\rvx)}\ar[u]
 }
@@ -48,8 +50,8 @@ x_{pa(\rvx)}\ar[u]
 \left(
 \bcen
 \xymatrix{
-a=1
-&x_{pa(\rva)}\ar[l]
+s=1
+&x_{pa(\rvs)}\ar[l]
 \\
 &x_{pa(\rvx)}\ar[lu]
 }
@@ -57,14 +59,15 @@ a=1
 -
 \bcen
 \xymatrix{
-a=1
-&x_{pa(\rva)}\ar[l]
+s=1
+&x_{pa(\rvs)}\ar[l]
 \\
 &
 }
 \ecen
 \right)
-\eeqa
+\frac{\wul{\chi^{\rvt|x_{pa(\rvt)}}}}{2\sqrt{w_{\rvs|pa(\rvs)}}}
+\end{align}
 Metric compatibility gives
 
 \beq
@@ -155,9 +158,142 @@ w_{\rve|d}&=& P(d)V(-\lam_{\rve|d})
 \\
 w_{\rvf|ce}&=& P(b,c)V(-\lam_{\rvf|ce})\eeqa
 
+Example, $\rvf-\rvb$ connection 1-form
+
+$\rvs\rarrow \rvb$, $\rvt\rarrow \rvf$
+\beq
+\metric_{\lam_{\rvb|a}, \lam_{\rvb|a}}=
+[\elli{\rvb|a}]^2,\quad
+\wul{\chi^{\rvb|a}}=
+\elli{\rvb|a}\wul{d\lam_{\rvb|a}}
+\eeq
+
+\beq
+\metric_{\lam_{\rvf|c,e}, \lam_{\rvf|c,e}}=
+[\elli{\rvf|c,e}]^2
+,\quad
+\wul{\chi^{\rvf|c,e}}=
+\elli{\rvf|c,e}\wul{d\lam_{\rvf|c,e}}
+\eeq
+
+\beq
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}=
+\frac{1}{\elli{\rvb|a}}
+\pder{\elli{\rvf|c,e}}
+{\lam_{\rvb|a}}
+\wul{\chi^{\rvf|c,e}}
+- (\rvf|c,e\swap \rvb|a)
+\eeq
+The second term is zero
+because, by causality, 
+$\pder{\elli{\rva|b}}
+{\lam_{\rvf|c,e}}=0$.
+We are assuming 
+$\rvb$ is an ancestor of $\rvf$.
+
+Now inserting
+the definition of $\elli{\rvd|c,e}$,
+we get
+
+\beq
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}=
+\frac{1}{\elli{\rvb|a}}
+\pder{\ln P^{\frac{1}{2}}(c,e)}
+{\lam_{\rvb|a}}
+\wul{\chi^{\rvf|c,e}}
+\eeq
+
+\beq
+P(c,e)=\sum_{a,b,d}
+P(e|d)P(d|b,c)
+P(c|a)P(b|a)P(a)
+\eeq
+
+\beq
+\pder{\ln P(c,e)}
+{\lam_{\rvb|a}}
+=
+\frac{1}{P(c,e)}
+\sum_{a',b,d}
+P(e|d)P(d|b,c)
+P(c|a')
+\pder{P(b|a')}{
+\lam_{\rvb|a}
+}
+P(a')
+\eeq
 
 
+\beq
+P(b|a')=
+\frac{e^{b\lam_{\rvb|a'}}}
+{1+e^{\lam_{\rvb|a'}}},
+\quad \ln P(b|a')= b\lam_{\rvb|a'}
+-\ln Z
+\eeq
+try to express everything
+using probabilities. Don't 
+use $Sc()$ functions until necessary, because 
+they hide probabilities.
 
+\beq
+\partial_{\lam_{\rvb|a}}
+\ln P(b|a')= \delta_a^{a'}
+\left(
+b -\frac{e^\lam_{\rvb|a}}{Z}
+\right)=
+\delta_a^{a'}
+\left(
+b -\prob{\rvb|\rva}{1|a}
+\right)
+\eeq
+
+\beqa
+\sum_d P(e|d)P(d|b,c)
+&=&
+\sum_d P(e|d, b, c)P(d|b,c) \quad \text{(this follows from bnet)}
+\\
+&=&
+\sum_d P(e, d|b, c)
+\\
+&=&
+P(e|b,c) 
+\eeqa
+
+
+\beqa
+\pder{\ln P(c,e)}
+{\lam_{\rvb|a}}
+&=&
+\frac{P(c,a)}{P(c,e)}
+\sum_b P(e|b,c)P(b|a)(b-\prob{\rvb|\rva}{1|a})
+\\
+&=&
+\frac{1}{P(c,e)}
+\sum_b P(e, b, c, a) b)(b-\prob{\rvb|\rva}{1|a})
+\\
+&=&
+\frac{1}{P(c,e)}
+\sum_{b} P(e,c, b, a) b)(b-\prob{\rvb|\rva}{1|a})
+\\
+&=&
+\sum_{b} P(b, a|c,e)(b-\prob{\rvb|\rva}{1|a})
+\\
+&=&
+\prob{\rvb,\rva|\rvc,\rve}{1,a|c,e}-P( a|c,e)\prob{\rvb|\rva}{1|a}
+\\
+&=&
+P( a|c,e)
+[\prob{\rvb|\rva,\rvc,\rve}{1|a,c,e}-\prob{\rvb|\rva}{1|a}]
+\eeqa
+
+\beq
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}=
+\frac{1}{2\elli{\rvb|a}}
+P( a|c,e)
+[\prob{\rvb|\rva,\rvc,\rve}{1|a,c,e}-\prob{\rvb|\rva}{1|a}]
+\wul{\chi^{\rvf|c,e}}
+\eeq
 
 \end{document}
 
