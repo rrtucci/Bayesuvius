@@ -3,6 +3,216 @@
 
 \begin{document}
 
+Let
+
+$val(\rvx) = \{1, 2, \ldots, N_\rvx\}=$
+values that $\rvx$ can assume. Note that 
+$|val(\rvx)|=N_\rvx$.
+For a binary node,
+$val(\rvx)=\{1,2\}$
+
+$\valm(\rvx)=\{1,2,3, \ldots, N_\rvx-1\}= val(\rvx) -\{ N_\rvx\}=$
+values $\rvx$ can assume, excluding the {\bf reference state} $N_\rvx$.
+
+
+\beq
+\prob{\rvx|pa(\rvx)}{x|a}=
+\frac{\exp(\ptheta{\rvx|pa(\rvx)}{x|a})}{Z_\rvx(a)}
+\eeq
+If assume
+$\ptheta{\rvx|pa(\rvx)}{N_\rvx|a}=0$, 
+then
+
+\beq
+Z_\rvx(a) = \sum_{x\in val(\rvx)} 
+\ptheta{\rvx|pa(\rvx)}{x|a}=
+1 + 
+\sum_{x\in \valm(\rvx)} 
+\ptheta{\rvx|pa(\rvx)}{x|a}
+\eeq
+Since 
+$\ptheta{\rvx|pa(\rvx)}{N_\rvx|a}=0$
+
+\beq
+Z_\rvx(a)=
+\frac{1}{\prob{\rvx|pa(\rvx)}{N_\rvx|a}}
+\eeq
+
+Define
+
+\beq
+LL_{x|a}= \ln P(\rvx=x|pa(\rvx)=a)
+= \ptheta{\rvx|pa(\rvx)}{x|a} - \ln Z_\rvx(a)
+\eeq
+
+
+\beq
+LL_{x'|a}=
+\sum_{x\in \valm(\rvx)}
+\ptheta{\rvx|pa(\rvx)}{x|a}
+\delta_x^{x'}
+-\ln Z_\rvx(a)
+\eeq
+
+\beq
+\pder{LL_{x|a}}
+{\ptheta{\rvx|pa(\rvx)}{x'|a}}
+=\delta_x^{x'}-
+\frac{\ptheta{\rvx|pa(\rvx)}{x|a}}
+{Z_\rvx(a)}=
+\delta^x_{x'}-
+\prob{\rvx|pa(\rvx)}{x'|a}
+\eeq
+
+\beqa
+\metric_{\theta, \theta}^\rvx
+&=&
+\sum_a \prob{pa(\rvx)}{a}
+E_{\rvx|a}\left[
+\pder{LL_{x|a}}
+{\ptheta{\rvx|pa(\rvx)}{x_1|a}}
+\pder{LL_{x|a}}
+{\ptheta{\rvx|pa(\rvx)}{x_2|a}}
+\right]
+\\
+&=&
+\sum_a \prob{pa(\rvx)}{a}
+E_{\rvx|a}\left[
+(\delta^x_{x_1}-
+\underbrace{\prob{\rvx|pa(\rvx)}{x_1|a}}_{P_{x_1}})
+(\delta^x_{x_2}-
+\underbrace{\prob{\rvx|pa(\rvx)}{x_2|a}}
+_{P_{x_2}}
+)
+\right]
+\\
+\\
+&=&
+\sum_a \prob{pa(\rvx)}{a}
+(P_{x_1}\delta_{x_1}^{x_2}
+-P_{x_2}P_{x_1}
+)
+\eeqa
+
+\beqa
+\sum_x P_x
+( \delta_{x_1}^x-P_{x_1})
+( \delta_{x_2}^x-P_{x_2}) &=&
+P_{x_1}\delta_{x_1}^{x_2}
+- P_{x_2}P_{x_1}
+- P_{x_2}P_{x_1} +P_{x_2}P_{x_1}
+\\
+&=&
+P_{x_1}\delta_{x_1}^{x_2}
+-P_{x_2}P_{x_1}
+\eeqa
+
+\beq
+\metric_{\theta,\theta}=
+diag(\metric^\rva, \metric^\rvb, \metric^\rvc,
+\metric^\rvd, \metric^\rvf)
+\eeq
+
+\beq
+\metric_{P_{x_1},P_{x_2}}=
+E_\rvx\left[
+\pder{\ln P(\rvx)}{P_{x_1}}
+\pder{\ln P(\rvx)}{P_{x_2}}
+\right]
+= \sum_{P_x} P_x
+\left[
+\frac{1}{P_x}\delta_{x_1}^x
+\frac{1}{P_x}\delta_{x_2}^x
+\right]
+=
+\frac{1}{P_{x_1}}\delta_{x_1}^{x_2}
+\eeq
+
+\beq
+(ds)^2 = \sum_{x\in val(\rvx)}
+\frac{(dP_x)^2}{P_x}
+\eeq
+subject to 
+$\sum_{x\in val{\rvx}}P_x =1
+$
+
+\beq
+\cala_x = 2 \sqrt{P_x},\quad P_x = \left( \frac{\cala_x}{2}\right)^2
+\eeq
+
+\beq d\cala_x = \frac{dP_x}{\sqrt{P_x}},\quad
+dP_x = \frac{\cala_x}{2} d\cala_x
+\eeq
+
+\beq
+(ds)^2=\sum_{x\in val(\rvx)}
+\frac{(dP_x)^2}{P_x}=
+\sum_{x\in val(\rvx)}
+\left(\frac{\cala_x}{2}\right)^2
+\left(\frac{2}{\cala_x}\right)^2 (d\cala_x)^2
+=
+\sum_{x\in val(\rvx)} (d\cala_x)^2
+\eeq
+Euclidean metric. Subject to 
+$
+\sum_{x\in val(\rvx)}(\cala_x)^2=4
+$
+
+\beq
+(ds(a))^2 =
+P(a)\sum_{x\in val(\rvx)}(d\cala_{x|a})^2 
+\eeq
+
+\beq
+P(x|a) = \frac{\exp(\theta_{x|a})}{Z_\rvx(a)}
+,\quad
+\cala_{x|a}=
+2 
+\frac{\exp(\frac{1}{2}\theta_{x|a})}
+{\sqrt{Z_\rvx(a)}}
+\eeq
+
+\beq
+P(N_\rvx|a)=
+\frac{1}{Z_\rvx(a)},\quad
+\cala_{N_\rvx|a}=
+\frac{2}{\sqrt{Z_\rvx(a)}}
+\eeq
+
+
+\beq
+\theta_{x|a}
+=
+\ln
+\left(
+\frac{P_{x|a}}{P_{N_\rvx|a}}
+\right)=
+2\ln
+\left(
+\frac{\cala_{x|a}}{\cala_{N_\rvx|a}}
+\right)
+\eeq
+
+Six vertex example,
+node $\rvd$
+
+\beq 
+\cala^\rvd_{d|b,c}=
+2\sqrt{P(d|b,c)}
+\eeq
+
+\beq
+(ds)^2=
+\sum_{\rvx \in nds(\calb)}
+\sum_{a\in val(pa(\rvx))}
+P(a)\sum_{x\in val(\rvx)}
+(d\cala^\rvx_{x|a})^2
+\eeq
+subject to $\sum_{x} (\cala_{x|a})^2=4$ for all
+$a\in val(pa(\rvx))$
+
+
+ 
 
 
 \end{document}
