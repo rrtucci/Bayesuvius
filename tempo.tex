@@ -124,7 +124,7 @@ $$
 (a)&(b)&(c)
 \end{array}
 $$
-\caption{$(a)$ Example bnet $\calb$. $(b)$  Moral UG of bnet $\calb$. Moralization adds the two green edges. $(c)$ Chordal UG $chordal(\calb)$ of $\calb$. Triangulation adds the two red edges.}
+\caption{$(a)$ Example bnet $\calb$. $(b)$  Moral UG $moral(\calb)$ of bnet $\calb$. Moralization adds the two green edges. $(c)$ Chordal UG $chordal(\calb)$ of $\calb$. Triangulation adds the two red edges.}
 \label{fig-hd-8vertex-bnet}
 \end{figure}
 \section{Construction of Junction Tree}
@@ -378,13 +378,13 @@ $$
 \rvf
 }
 $$
-\caption{Hypergraph indicating cliques $K_i$ 
-for  $i=1,2, \ldots, 6$.}
+\caption{Hypergraph indicating max-cliques $\{K_i\}_{i=1}^6$ of $chordal(\calb)$.}
 \label{fig-kliques-hd-8vertex-bnet}
 \end{figure}
 
 
-\subsection{Identification of Clusters and Sepsets}
+\subsection{Construction of weighted max-clique UG}
+
 
 A {\bf clique} of an UG is a fully connected subgraph. In other words, it's a set of vertices in which every vertex is connected to every other vertex.
 
@@ -393,7 +393,7 @@ A {\bf maximal clique} or {\bf max-clique} is a clique that is not contained wit
 The chordal
 graph of $\calb$ (see Fig.\ref{fig-hd-8vertex-bnet}$(c)$
 has six max-cliques:\footnote{By ${\rva\rvb\rvc}$ we mean
-$\{\rva,\rvb,rvc\}$.}
+$\{\rva,\rvb,\rvc\}$.}
 
 \beq
 K_1=\rvd\rve\rvf,\quad
@@ -410,13 +410,132 @@ From that hypergraph you can
 read the intersection between any two
 max-cliques.
 
+
+Next, we construct 
+a weighted UG with the
+already identified 
+max-cliques as nodes.
+Weighted means all edges have a non-negative number (weight) associated 
+with them.
+For our $\calb$ example,, the weights are the
+number of elements (i.e., cardinality)
+of the sepsets.
+
+\begin{figure}[h!]
+
+$$
+{\def \objectstyle{\hbox}
+\entrymodifiers={++[F-:<3pt>]}
+\xymatrix@R=4pc@C=4pc{
+${\bcen\rve\rvg\rvh\\ K_2\ecen}$
+\ar@{-}[r]^{2}
+&${\bcen\rvc\rve\rvg\\K_3\ecen}$
+\ar@{-}[r]^{2}
+&${\bcen\rvc\rvd\rve\\K_6\ecen}$
+\ar@{-}[r]^{2}
+&${\bcen \rvb\rvc\rvd\\
+K_5\ecen}$
+\ar@{-}[r]^{2}
+&${\bcen \rva\rvb\rvc\\K_4\ecen}$
+\\
+*{}&*{}& 
+${\bcen\rvd\rve\rvf\\K_1\ecen}$
+\ar@{-}[u]^{2}
+}}
+$$
+\caption{Weighted max-clique UG  for $\calb$.}
+\label{fig-weighted-ug-v8}
+\end{figure}
+The weighted max-clique UG  for $\calb$
+is given by \ref{fig-weighted-ug-v8}.
+For our $\calb$ example, it's not too interesting
+because all
+the weights are the same.
+
+\subsection{Construction of Minimum Spanning Tree}
+
+In this step, we finally 
+complete the construct of 
+the junction tree.
+To do this,
+we find a 
+minimum spanning tree of the
+weighted max-clique UG constructed in
+the previous section.
+Then we define
+our junction tree as
+that spanning tree,
+with the weights replaced by
+sepsets.
+
+Consider  a connected 
+weighted UG $\calg$.
+ A {\bf spanning tree} of $\calg$ is a tree that touches all the nodes
+of $\calg$. A {\bf minimum spanning tree} (MST) f $\calg$ is  a
+spanning tree for which the sum
+of weights (called the {\bf cost}) is minimum. MSTs are not unique.
+
+Finding a MSTs is an NP-hard
+hard problem, but there is a simple greedy algorithm for finding an approximate MST called the {\bf Kruskal algorithm} (KA).
+
+The KA consist of the following steps:
+
+\begin{enumerate} 
+\item Sort the graph edges from lowest to 
+highest weight
+
+\item
+Keep adding edges until all nodes are touched. Choose an edge of the remaining ones if it has lowest weight
+amongst them. Don't add an edge if it will create a cycle.
+\end{enumerate}
+The KA also works 
+for disconnected weighted UG, but 
+we don't need that case here.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=3in]
+{junc-tree/eg-junc-tree-v4}
+\caption{Simple example of Kruskal's algorithm}
+\label{fig-eg-junc-tree-v4}
+\end{figure}
+
+See Fig.\ref{fig-eg-junc-tree-v4}
+for a simple example of Kruskal's algorithm.
+
+Deciding whether an edge will create a
+cycle or not is trivial
+for a human to do visually while keeping track of the algorithm with a current graph. But for a
+computer or for a human not looking at the current graph,
+a very efficient way of avoiding cycles is
+to keep track of the current family of disjoint sets (DS).
+If the UG has vertices $A,B, C,D$,
+the initial family 
+of DS
+is the family of vertex singleton
+$\calf_0=\{ \{A\}, \{B\}, \{C\}, \{D\}\}$
+If on the first step,
+we add edge $B-C$,
+then the current family of DS becomes 
+$\calf_0=\{ \{A\}, \{B,C\}, \{D\}\}$.
+You get the idea. 
+Then every time you add an
+edge,
+you require that the edge straddle two different DS of the
+current family $\calf_n$ of DS.
+(Otherwise, if an edge has both endpoints in  the
+same DS, it obviously
+will create a cycle).
+
+
+
 The {\bf junction tree (JT) graph} 
 for 
 our example bnet $\calb$ 
 is shown in Fig.\ref{fig-jtree-8vertex-hd-bnet}.
-The JT graph for $]\calb$ is an UG with nodes equal to 
+The JT graph for $\calb$ is an UG in which the nodes are 
 the 6 max-cliques given above,
-and  edges labelled by the
+and  in which the edges are labelled by the
 intersection between
 the two max-cliques being connected.
 In a JT graph,
@@ -424,9 +543,26 @@ the nodes/vertices are called
 {\bf clusters} and edge labels  are called 
 {\bf sepsets} (separator sets).
 
+For larger junction trees, merely connecting intersecting clusters isn't enough to define a junction tree.
+We also need to require a special property called the {\bf running intersection property}, also called the {\bf join-tree property}.
+Suppose two clusters $K_1$ and $K_n$ share a common variable $\rvx$.
+Then every cluster along the unique path 
+$K_1-K_2-\ldots -K_n$
+between $K_1$ and $K_n$ must also contain $\rvx$.
+This is the defining property of a junction tree.
+
+Note that each family of bnet $\calb$ is contained in a cluster. This is because moralization makes each family a clique and
+triangulation only adds edges; it never removes edges.
+It's important that each family
+live in one and only one cluster because
+we will associate a product
+of the bnet's conditional distributions
+$P(x|x_{pa(\rvx)})$
+with each cluster.
+
+
 
 \begin{figure}[h!]
-
 $$
 {\def \objectstyle{\hbox}
 \entrymodifiers={++[F-:<3pt>]}
@@ -450,6 +586,8 @@ $$
 \caption{Junction Tree for $\calb$.}
 \label{fig-jtree-8vertex-hd-bnet}
 \end{figure}
+
+
 
 \end{document}
 
