@@ -4,8 +4,69 @@
 \begin{document}
 
 \chapter{Junction Tree Algorithm}
+\label{ch-junc-tree}
+The Junction Tree (JT)
+algorithm
+is an algo
+for evaluating
+exact marginals
+of a bnet, 
+including cases in which
+some nodes are fixed to a single state.
+(fixed nodes
+are called the a priori evidence.)
 
-\begin{figure}
+The JT algo
+starts by  
+clustering
+the loops of a bnet into bigger nodes
+so as  to
+transform the bnet into a polytree bnet.
+Then it applies
+Pearl Belief Propagation (see
+Chapter ******%\ref{ch-mpass}) to the ensuing polytree.
+The first breakthrough 
+paper to achieve this agenda in full
+was Ref.******%\cite{lauritzen1988}
+by Lauritzen, and Spiegelhalter in 1988.
+See the Wikipedia article 
+Ref.******%\cite{wiki-junc-tree}
+for more info and
+ references on the JT algorithm. 
+
+I won't describe
+the JT algo
+any further here,
+because it would take too
+long for this brief book
+to give a complete treatment
+of it, including the mathematical proofs.
+If all you want to do is to
+code the JT algo, without
+delving into the mathematical theorems
+and proofs behind it, I 
+strongly recommend 
+Ref.******%\cite{huang1996}.
+Ref.******%\cite{huang1996} is 
+an excellent cookbook
+for programmers of the JT algo. My
+open source  
+program QuantumFog (see Ref.******%\cite{qfog})
+implements the
+JT algo in Python, 
+following the recipe of
+Ref.******%\cite{huang1996}.
+
+Let
+bnet = Bayesian Network
+and UG= Undirected Graph.
+
+We will explain the
+Junction Tree algorithm 
+by means of the example bnet shown in Fig.\ref{fig-hd-8vertex-bnet} $(a)$.
+Henceforth, we will refer to that bnet as $\calb$.
+
+\begin{figure}[h!]
 $$
 \begin{array}{lll}
 \xymatrix{
@@ -63,39 +124,334 @@ $$
 (a)&(b)&(c)
 \end{array}
 $$
-\caption{$(a)$ Example bnet $\calb$. $(b)$  Moral UG of bnet $\calb$. $(c)$ Chordal UG of moral UG.}
+\caption{$(a)$ Example bnet $\calb$. $(b)$  Moral UG of bnet $\calb$. Moralization adds the two green edges. $(c)$ Chordal UG $chordal(\calb)$ of $\calb$. Triangulation adds the two red edges.}
 \label{fig-hd-8vertex-bnet}
+\end{figure}
+\section{Construction of Junction Tree}
+
+\subsection{Construction of moral graph}
+
+
+To construct {\bf moral graph }
+$moral(\calb)$
+of a bnet $\calb$, we do as follows
+(see 
+Fig.\ref{fig-hd-8vertex-bnet} $(b)$)
+
+\begin{enumerate}
+\item
+marry the parents
+of all nodes with more than one parent. In the case of $\calb$, this results in two new arrows: $\rvd\rarrow \rve$ and $\rve\rarrow \rvg$.
+If a node has more than 2 parents, we marry every pair of them, making the set
+of parents a clique (i.e., fully connected subgraph) 
+
+ \item
+remove the 
+arrow directions.
+\end{enumerate}
+
+
+
+\subsection{Construction of chordal graph (triangulation)}
+
+
+An UG is {\bf chordal}
+if every cycle of length four or greater has a chord (i.e., edge). {\bf Triangulation} adds further edges to an UG to make the graph chordal.
+
+Triangulation is the operation that makes the junction-tree construction possible.
+Chordal graphs have a special property: their maximal cliques can be arranged into a tree satisfying the running intersection property.
+That is exactly what we need for a junction tree.
+Without triangulation, we cannot in general arrange the maximal cliques into such a tree.
+
+The triangulation problem is NP-hard, but
+there is a greedy algorithm called the {\bf Vertex Elimination Procedure (VEP)} that gives a good approximation.
+The VEP consists of 
+2 steps:
+\begin{enumerate} \item choose a {\bf vertex elimination ordering}.
+The authors of ******%\cite{huang1996}
+discuss heuristics for choosing elimination orderings because finding an optimal triangulation is computationally difficult.
+\item add {\bf the fill-in edges} to the moral UG.
+The fill-in edges are 
+determined as follows: 
+\begin{enumerate}
+\item Select the next vertex $\rvx$
+in the vertex ordering.
+\item  Examine all its remaining neighbors.
+\item Connect every pair of those neighbors that is not already connected.
+\item Record new edges added.
+\item Remove $\rvx$ from the graph.
+\item Repeat until all vertices have been eliminated.
+\end{enumerate}
+\end{enumerate}
+
+
+
+
+\begin{figure}[h!]
+$$
+\begin{array}{cccc}
+\bcen
+\xymatrix{%1
+\rva
+\ar@{-}[d]\ar@{-}[dr]
+\\
+\rvb\ar@{-}[d]
+&\rvc\ar@{-}[d]\ar@{-}[r]
+&\rvg\ar@{-}[d]
+\\
+\rvd\ar@{-}[d]
+\ar@{-}@[green][r]
+&\rve\ar@{-}@[green][ru]
+\ar@{-}[dl]\ar@{-}[r]
+&\rvh
+\\
+\Circle{\rvf}
+}
+\ecen
+&
+\bcen
+\xymatrix{%2
+\rva
+\ar@{-}[d]
+\ar@{-}[dr]
+\\
+\rvb\ar@{-}[d]
+&\rvc\ar@{-}[d]
+\ar@{-}[r]
+&\rvg\ar@{-}[d]
+\\
+\rvd
+\ar@{-}@[green][r]
+&\rve\ar@{-}@[green][ru]
+\ar@{-}[r]
+&\Circle{\rvh}
+}
+\ecen
+&
+\bcen
+\xymatrix{%3
+\rva
+\ar@{-}[d]
+\ar@{-}[dr]
+\\
+\rvb\ar@{-}[d]
+&\rvc\ar@{-}[d]
+\ar@{-}[r]
+&\Circle{\rvg}
+\\
+\rvd
+\ar@{-}@[green][r]
+&\rve\ar@{-}@[green][ru]
+&
+}
+\ecen
+&
+\bcen
+\xymatrix{%4
+\Circle{\rva}
+\ar@{-}[d]
+\ar@{-}[dr]
+\\
+\rvb\ar@{-}[d]
+\ar@{-}[r]
+&\rvc\ar@{-}[d]
+&
+\\
+\rvd
+\ar@{-}@[green][r]
+&\rve
+&
+}
+\ecen
+\\
+(1) & (2) & (3) & (4)
+\\
+\\
+\bcen
+\xymatrix{%5
+\Circle{\rvb}\ar@{-}[d]
+\ar@{-}[r]
+&\rvc\ar@{-}[d]
+&
+\\
+\rvd
+\ar@{-}@[green][r]
+\ar@{-}[ru]
+&\rve
+&
+}
+\ecen
+&
+\bcen
+\xymatrix{%6
+&\Circle{\rvc}\ar@{-}[d]
+&
+\\
+\rvd
+\ar@{-}@[green][r]
+\ar@{-}[ru]
+&\rve
+&
+}
+\ecen
+&
+\bcen
+\xymatrix{%7
+\Circle{\rvd}
+\ar@{-}@[green][r]
+&\rve
+}
+\ecen
+&
+\bcen
+\xymatrix{%8
+\Circle{\rve}
+}
+\ecen
+\\
+(5) & (6) & (7) & (8)
+\end{array}
+$$
+\caption{Vertex Elimination Procedure (VEP) for $\calb$.
+Steps 1 to 8.  Circled vertex
+in each graph  is next vertex in line.}
+\label{fig-VEP-V8}
+\end{figure}
+Fig.\ref{fig-VEP-V8}
+shows each step of VEP when carried  out for our example bnet $\calb$. 
+
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|}
+\hline
+ & \cellcolor[HTML]{FFCCC9}1 & \cellcolor[HTML]{FFCCC9}2 & \cellcolor[HTML]{FFCCC9}3 & \cellcolor[HTML]{FFCCC9}4 & \cellcolor[HTML]{FFCCC9}5 & \cellcolor[HTML]{FFCCC9}6 & \cellcolor[HTML]{FFCCC9}7 & \cellcolor[HTML]{FFCCC9}8 \\ \hline
+\cellcolor[HTML]{9AFF99}\begin{tabular}[c]{@{}l@{}}Node\\ Elimination\\ Order\end{tabular} & $\rvf$ & \cellcolor[HTML]{FFFFFF}$\rvh$ & $\rvg$ & $\rva$ & $\rvb$ & $\rvc$ & $\rvd$ & $\rve$ \\ \hline
+\cellcolor[HTML]{9AFF99}New Edges & none & none & $\rvb-\rvc$ & none & $\rvc-\rvd$ & none & none & none \\ \hline
+\end{tabular}
+\caption{Results of VEP for $\calb$. The actual VEP is pictured in Fig.\ref{fig-VEP-V8}. }
+\label{tab-ver-el-algo-v8}
+\end{table}
+
+Table \ref{tab-ver-el-algo-v8}
+shows the results of 
+VEP for $\calb$.
+For this particular node elimination order, VEP
+tells us that
+two new \qt{fill-in edges}
+ $\rvb-\rvc$ and $\rvc-\rvd$ 
+will make chordal the moral UG.
+
+
+
+\begin{figure}[h!]
+$$
+\xymatrix@R=3pc@C=3pc{
+\rva
+\ar@{-}[d]|{K_4}
+\ar@{-}[dr]|{K_4}
+\\
+\rvb
+\ar@{-}[d]|{K_5}
+&\rvc
+\ar@{-}[d]|{K_3}
+\ar@/^1pc/@{-}[d]|{K_6}
+\ar@{-}[r]|{K_3}
+\ar@[red]@{-}[l]|{K_4}
+\ar@/_1pc/@[red]@{-}[l]|{K_5}
+\ar@[red]@{-}[ld]|{K_5}
+\ar@/_1pc/@[red]@{-}[ld]|{K_6}
+&\rvg
+\ar@{-}[d]|{K_2}
+\\
+\rvd
+\ar@{-}[d]|{K_1}
+\ar@{-}@[green][r]|{K_1}
+\ar@/_1pc/@{-}@[green][r]|{K_6}
+&\rve
+\ar@{-}@[green][ru]|{K_2}
+\ar@/_1pc/@{-}@[green][ru]|{K_3}
+\ar@{-}[dl]|{K_1}
+\ar@{-}[r]|{K_2}
+&\rvh
+\\
+\rvf
+}
+$$
+\caption{Hypergraph indicating cliques $K_i$ 
+for  $i=1,2, \ldots, 6$.}
+\label{fig-kliques-hd-8vertex-bnet}
 \end{figure}
 
 
-\begin{figure}
+\subsection{Identification of Clusters and Sepsets}
+
+A {\bf clique} of an UG is a fully connected subgraph. In other words, it's a set of vertices in which every vertex is connected to every other vertex.
+
+A {\bf maximal clique} or {\bf max-clique} is a clique that is not contained within a larger clique.
+
+The chordal
+graph of $\calb$ (see Fig.\ref{fig-hd-8vertex-bnet}$(c)$
+has six max-cliques:\footnote{By ${\rva\rvb\rvc}$ we mean
+$\{\rva,\rvb,rvc\}$.}
+
+\beq
+K_1=\rvd\rve\rvf,\quad
+K_2=\rve\rvg\rvf,\quad
+K_3=\rvc\rve\rvg,\quad
+K_4=\rva\rvb\rvc,\quad
+K_5=\rvb\rvc\rvd,\quad
+K_6=\rvc\rvd\rve
+\eeq
+These 5 max-cliques are shown in 
+hypergraph form in Fig.
+\ref{fig-kliques-hd-8vertex-bnet}.
+From that hypergraph you can 
+read the intersection between any two
+max-cliques.
+
+The {\bf junction tree (JT) graph} 
+for 
+our example bnet $\calb$ 
+is shown in Fig.\ref{fig-jtree-8vertex-hd-bnet}.
+The JT graph for $]\calb$ is an UG with nodes equal to 
+the 6 max-cliques given above,
+and  edges labelled by the
+intersection between
+the two max-cliques being connected.
+In a JT graph,
+the nodes/vertices are called
+{\bf clusters} and edge labels  are called 
+{\bf sepsets} (separator sets).
+
+
+\begin{figure}[h!]
 
 $$
 {\def \objectstyle{\hbox}
 \entrymodifiers={++[F-:<3pt>]}
 \xymatrix@R=4pc@C=4pc{
-\rve\rvf\rvg
+${\bcen\rve\rvg\rvh\\ K_2\ecen}$
 \ar@{-}[r]^{\rve\rvg}
-&\rvc\rve\rvg
+&${\bcen\rvc\rve\rvg\\K_3\ecen}$
 \ar@{-}[r]^{\rvc\rve}
-&\rvc\rvd\rve
+&${\bcen\rvc\rvd\rve\\K_6\ecen}$
 \ar@{-}[r]^{\rvc\rvd}
-&\rvb\rvc\rvd
+&${\bcen \rvb\rvc\rvd\\
+K_5\ecen}$
 \ar@{-}[r]^{\rvb\rvc}
-&\rva\rvb\rvc
+&${\bcen \rva\rvb\rvc\\K_4\ecen}$
 \\
 *{}&*{}& 
-\rvd\rve\rvf
+${\bcen\rvd\rve\rvf\\K_1\ecen}$
 \ar@{-}[u]^{\rvd\rve}
 }}
 $$
-\caption{xx}
+\caption{Junction Tree for $\calb$.}
 \label{fig-jtree-8vertex-hd-bnet}
 \end{figure}
 
-
-
 \end{document}
 
-x_{pa(\rvs)}
+
 
