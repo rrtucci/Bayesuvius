@@ -21,7 +21,7 @@ starts by
 clustering
 the loops of a bnet into bigger nodes
 so as  to
-transform the bnet into a polytree bnet.
+transform the bnet into an undirected tree graph.
 Then it applies
 Pearl Belief Propagation (see
 Chapter ******%\ref{ch-mpass}) to the ensuing polytree.
@@ -34,21 +34,13 @@ Ref.******%\cite{wiki-junc-tree}
 for more info and
  references on the JT algorithm. 
 
-I won't describe
-the JT algo
-any further here,
-because it would take too
-long for this brief book
-to give a complete treatment
-of it, including the mathematical proofs.
-If all you want to do is to
-code the JT algo, without
-delving into the mathematical theorems
-and proofs behind it, I 
+
+If you want to 
+code the JT algo, I 
 strongly recommend 
 Ref.******%\cite{huang1996}.
 Ref.******%\cite{huang1996} is 
-an excellent cookbook
+an excellent \qt{cookbook paper}
 for programmers of the JT algo. My
 open source  
 program QuantumFog (see Ref.******%\cite{qfog})
@@ -56,6 +48,10 @@ implements the
 JT algo in Python, 
 following the recipe of
 Ref.******%\cite{huang1996}.
+
+This chapter is based on
+Ref.******%\cite{huang1996}
+and conversations with  ChatGPT.
 
 Let
 bnet = Bayesian Network
@@ -124,7 +120,7 @@ $$
 (a)&(b)&(c)
 \end{array}
 $$
-\caption{$(a)$ Example bnet $\calb$. $(b)$  Moral UG $moral(\calb)$ of bnet $\calb$. Moralization adds the two green edges. $(c)$ Chordal UG $chordal(\calb)$ of $\calb$. Triangulation adds the two red edges.}
+\caption{$(a)$ Example bnet $\calb$. $(b)$  Moral graph $moral(\calb)$ of bnet $\calb$. Moralization adds the two green edges. $(c)$ Chordal graph $chordal(\calb)$ of $\calb$. Triangulation adds the two red edges.}
 \label{fig-hd-8vertex-bnet}
 \end{figure}
 \section{Construction of Junction Tree}
@@ -132,16 +128,14 @@ $$
 \subsection{Construction of moral graph}
 
 
-To construct {\bf moral graph }
-$moral(\calb)$
-of a bnet $\calb$, we do as follows
-(see 
-Fig.\ref{fig-hd-8vertex-bnet} $(b)$)
+To construct the {\bf moral graph }
+$moral(\calg)$
+of a our example bnet $\calg$, we do as follows:
 
 \begin{enumerate}
 \item
 marry the parents
-of all nodes with more than one parent. In the case of $\calb$, this results in two new arrows: $\rvd\rarrow \rve$ and $\rve\rarrow \rvg$.
+of all nodes with more than one parent. 
 If a node has more than 2 parents, we marry every pair of them, making the set
 of parents a clique (i.e., fully connected subgraph) 
 
@@ -149,6 +143,9 @@ of parents a clique (i.e., fully connected subgraph)
 remove the 
 arrow directions.
 \end{enumerate}
+For our example bnet $\calb$, step 1 results in two new arrows: $\rvd\rarrow \rve$ and $\rve\rarrow \rvg$.
+Fig.\ref{fig-hd-8vertex-bnet} $(b)$
+shows the final result $moral(\calb)$.
 
 
 
@@ -170,7 +167,7 @@ The VEP consists of
 \begin{enumerate} \item choose a {\bf vertex elimination ordering}.
 The authors of ******%\cite{huang1996}
 discuss heuristics for choosing elimination orderings because finding an optimal triangulation is computationally difficult.
-\item add {\bf the fill-in edges} to the moral UG.
+\item add {\bf the fill-in edges} to the moral graph.
 The fill-in edges are 
 determined as follows: 
 \begin{enumerate}
@@ -314,7 +311,8 @@ $$
 $$
 \caption{Vertex Elimination Procedure (VEP) for $\calb$.
 Steps 1 to 8.  Circled vertex
-in each graph  is next vertex in line.}
+in each graph  is next vertex in line
+for elimination.}
 \label{fig-VEP-V8}
 \end{figure}
 Fig.\ref{fig-VEP-V8}
@@ -327,7 +325,7 @@ shows each step of VEP when carried  out for our example bnet $\calb$.
 \hline
  & \cellcolor[HTML]{FFCCC9}1 & \cellcolor[HTML]{FFCCC9}2 & \cellcolor[HTML]{FFCCC9}3 & \cellcolor[HTML]{FFCCC9}4 & \cellcolor[HTML]{FFCCC9}5 & \cellcolor[HTML]{FFCCC9}6 & \cellcolor[HTML]{FFCCC9}7 & \cellcolor[HTML]{FFCCC9}8 \\ \hline
 \cellcolor[HTML]{9AFF99}\begin{tabular}[c]{@{}l@{}}Node\\ Elimination\\ Order\end{tabular} & $\rvf$ & \cellcolor[HTML]{FFFFFF}$\rvh$ & $\rvg$ & $\rva$ & $\rvb$ & $\rvc$ & $\rvd$ & $\rve$ \\ \hline
-\cellcolor[HTML]{9AFF99}New Edges & none & none & $\rvb-\rvc$ & none & $\rvc-\rvd$ & none & none & none \\ \hline
+\cellcolor[HTML]{9AFF99}New Edges & none & none & none & $\rvb-\rvc$ & $\rvc-\rvd$ & none & none & none \\ \hline
 \end{tabular}
 \caption{Results of VEP for $\calb$. The actual VEP is pictured in Fig.\ref{fig-VEP-V8}. }
 \label{tab-ver-el-algo-v8}
@@ -340,7 +338,7 @@ For this particular node elimination order, VEP
 tells us that
 two new \qt{fill-in edges}
  $\rvb-\rvc$ and $\rvc-\rvd$ 
-will make chordal the moral UG.
+will make chordal the moral graph.
 
 
 
@@ -383,7 +381,7 @@ $$
 \end{figure}
 
 
-\subsection{Construction of weighted max-clique UG}
+\subsection{Construction of weighted max-clique graph}
 
 
 A {\bf clique} of an UG is a fully connected subgraph. In other words, it's a set of vertices in which every vertex is connected to every other vertex.
@@ -392,7 +390,7 @@ A {\bf maximal clique} or {\bf max-clique} is a clique that is not contained wit
 
 The chordal
 graph of $\calb$ (see Fig.\ref{fig-hd-8vertex-bnet}$(c)$
-has six max-cliques:\footnote{By ${\rva\rvb\rvc}$ we mean
+has 6 max-cliques:\footnote{By ${\rva\rvb\rvc}$ we mean
 $\{\rva,\rvb,\rvc\}$.}
 
 \beq
@@ -403,7 +401,7 @@ K_4=\rva\rvb\rvc,\quad
 K_5=\rvb\rvc\rvd,\quad
 K_6=\rvc\rvd\rve
 \eeq
-These 5 max-cliques are shown in 
+These 6 max-cliques are shown in 
 hypergraph form in Fig.
 \ref{fig-kliques-hd-8vertex-bnet}.
 From that hypergraph you can 
@@ -417,9 +415,10 @@ already identified
 max-cliques as nodes.
 Weighted means all edges have a non-negative number (weight) associated 
 with them.
-For our $\calb$ example,, the weights are the
+For our $\calb$ example, the weights are the
 number of elements (i.e., cardinality)
-of the sepsets.
+of the set which is the intersection of
+the two max-cliques being connected.
 
 \begin{figure}[h!]
 
@@ -443,14 +442,14 @@ ${\bcen\rvd\rve\rvf\\K_1\ecen}$
 \ar@{-}[u]^{2}
 }}
 $$
-\caption{Weighted max-clique UG  for $\calb$.}
+\caption{Weighted max-clique graph  for $\calb$.}
 \label{fig-weighted-ug-v8}
 \end{figure}
-The weighted max-clique UG  for $\calb$
-is given by \ref{fig-weighted-ug-v8}.
-For our $\calb$ example, it's not too interesting
+For our $\calb$ example, the {\bf weighted max-clique graph}
+is shown in Fig. \ref{fig-weighted-ug-v8}.
+It's not too interesting
 because all
-the weights are the same.
+the weights are the same, 2.
 
 \subsection{Construction of Minimum Spanning Tree}
 
@@ -460,18 +459,21 @@ the junction tree.
 To do this,
 we find a 
 minimum spanning tree of the
-weighted max-clique UG constructed in
+weighted max-clique graph that we constructed in
 the previous section.
 Then we define
 our junction tree as
 that spanning tree,
 with the weights replaced by
 sepsets.
+\hrule
+So what is a minimum spanning tree and how
+is it calculated?
 
-Consider  a connected 
-weighted UG $\calg$.
- A {\bf spanning tree} of $\calg$ is a tree that touches all the nodes
-of $\calg$. A {\bf minimum spanning tree} (MST) f $\calg$ is  a
+Consider  a connected, 
+weighted UG $\calg_w$ called the base graph.
+ A {\bf spanning tree} of $\calg_w$ is a tree that touches all the nodes
+of $\calg_w$. A {\bf minimum spanning tree} (MST) of $\calg_w$ is  a
 spanning tree for which the sum
 of weights (called the {\bf cost}) is minimum. MSTs are not unique.
 
@@ -480,13 +482,17 @@ hard problem, but there is a simple greedy algorithm for finding an approximate 
 
 The KA consist of the following steps:
 
+Consider an initial 
+base graph $\calg_w$. 
+
 \begin{enumerate} 
-\item Sort the graph edges from lowest to 
-highest weight
+\item Sort the $\calg_w$ edges from lowest to 
+highest weight.
 
 \item
-Keep adding edges until all nodes are touched. Choose an edge of the remaining ones if it has lowest weight
-amongst them. Don't add an edge if it will create a cycle.
+Start a tree $\calt$ with just the unconnected nodes of $\calg_w$. 
+Keep adding edges to $\calt$  until all nodes are touched. Choose an edge out of the remaining ones if it has the lowest weight
+amongst them. Don't add, skip,  any edge that would create a cycle.
 \end{enumerate}
 The KA also works 
 for disconnected weighted UG, but 
@@ -505,28 +511,28 @@ for a simple example of Kruskal's algorithm.
 
 Deciding whether an edge will create a
 cycle or not is trivial
-for a human to do visually while keeping track of the algorithm with a current graph. But for a
-computer or for a human not looking at the current graph,
+for a human to do visually while keeping track of the algorithm with a latest graph. But for a
+computer or for a human not looking at the latest graph,
 a very efficient way of avoiding cycles is
-to keep track of the current family of disjoint sets (DS).
-If the UG has vertices $A,B, C,D$,
+to keep track of the latest family of disjoint sets (DS).
+If the base graph $\calg_w$ has vertices $A,B, C,D$,
 the initial family 
 of DS
 is the family of vertex singleton
 $\calf_0=\{ \{A\}, \{B\}, \{C\}, \{D\}\}$
 If on the first step,
-we add edge $B-C$,
-then the current family of DS becomes 
+we add edge $B-C$ to tree $\calt$,
+then the latest family of DS becomes 
 $\calf_0=\{ \{A\}, \{B,C\}, \{D\}\}$.
 You get the idea. 
 Then every time you add an
 edge,
 you require that the edge straddle two different DS of the
-current family $\calf_n$ of DS.
+latest family $\calf_n$ of DS.
 (Otherwise, if an edge has both endpoints in  the
 same DS, it obviously
 will create a cycle).
-
+\hrule
 
 
 The {\bf junction tree (JT) graph} 
@@ -543,13 +549,24 @@ the nodes/vertices are called
 {\bf clusters} and edge labels  are called 
 {\bf sepsets} (separator sets).
 
-For larger junction trees, merely connecting intersecting clusters isn't enough to define a junction tree.
-We also need to require a special property called the {\bf running intersection property}, also called the {\bf join-tree property}.
+For larger junction trees, merely connecting intersecting clusters isn't complete instructions on how to construct a junction tree.
+That is were we use the Kruskal
+algorithm to find a minimum 
+spanning tree (MST) and call the
+resulting tree the junction tree,
+after we replace the weights of the 
+MST by sepsets.
+
+
+The construction
+of a JT that we have given
+guarantees that the JT will have a property,
+crucial
+for belief propagation,  called the {\bf running intersection property}.
 Suppose two clusters $K_1$ and $K_n$ share a common variable $\rvx$.
 Then every cluster along the unique path 
 $K_1-K_2-\ldots -K_n$
 between $K_1$ and $K_n$ must also contain $\rvx$.
-This is the defining property of a junction tree.
 
 Note that each family of bnet $\calb$ is contained in a cluster. This is because moralization makes each family a clique and
 triangulation only adds edges; it never removes edges.
