@@ -166,7 +166,26 @@ The VEP consists of
 2 steps:
 \begin{enumerate} \item choose a {\bf vertex elimination ordering}.
 The authors of ******%\cite{huang1996}
-discuss heuristics for choosing elimination orderings because finding an optimal triangulation is computationally difficult.
+discuss heuristics for choosing elimination orderings because finding an optimal triangulation is computationally difficult. The best triangulations
+minimize the {\bf tree width}, which is defined as 
+
+\beq
+chordalWidth(chordal(\calb))=
+\text{size of largest max-clique in
+$chordal(\calb)$ }-1
+\eeq
+
+
+\beq
+treeWidth(\calb)
+=
+\min_{chordal(\calb)}
+chordalWidth(chordal(\calb))
+\eeq
+
+
+
+
 \item add {\bf the fill-in edges} to the moral graph.
 The fill-in edges are 
 determined as follows: 
@@ -458,7 +477,7 @@ complete the construct of
 the junction tree.
 To do this,
 we find a 
-minimum spanning tree of the
+maximum spanning tree of the
 weighted max-clique graph that we constructed in
 the previous section.
 Then we define
@@ -467,15 +486,15 @@ that spanning tree,
 with the weights replaced by
 sepsets.
 \hrule
-So what is a minimum spanning tree and how
+So what is a maximum spanning tree and how
 is it calculated?
 
 Consider  a connected, 
 weighted UG $\calg_w$ called the base graph.
  A {\bf spanning tree} of $\calg_w$ is a tree that touches all the nodes
-of $\calg_w$. A {\bf minimum spanning tree} (MST) of $\calg_w$ is  a
+of $\calg_w$. A {\bf maximum spanning tree} (MST) of $\calg_w$ is  a
 spanning tree for which the sum
-of weights (called the {\bf cost}) is minimum. MSTs are not unique.
+of weights (called the {\bf cost}) is maximum. MSTs are not unique.
 
 Finding a MSTs is an NP-hard
 hard problem, but there is a simple greedy algorithm for finding an approximate MST called the {\bf Kruskal algorithm} (KA).
@@ -486,7 +505,7 @@ Consider an initial
 base graph $\calg_w$. 
 
 \begin{enumerate} 
-\item Sort the $\calg_w$ edges from lowest to 
+\item Sort the $\calg_w$ edges from highest to 
 highest weight.
 
 \item
@@ -501,7 +520,7 @@ we don't need that case here.
 \begin{figure}[h!]
 \centering
 \includegraphics[width=3in]
-{junc-tree/eg-junc-tree-v4}
+{chow/spanning-tree.png}
 \caption{Simple example of Kruskal's algorithm}
 \label{fig-eg-junc-tree-v4}
 \end{figure}
@@ -551,22 +570,26 @@ the nodes/vertices are called
 
 For larger junction trees, merely connecting intersecting clusters isn't complete instructions on how to construct a junction tree.
 That is were we use the Kruskal
-algorithm to find a minimum 
+algorithm to find a maximum 
 spanning tree (MST) and call the
 resulting tree the junction tree,
 after we replace the weights of the 
 MST by sepsets.
+
+Caveat: When choosing a maximum spanning tree, the intersection cardinality is sufficient for the structural running-intersection construction. For computational optimization with non-binary variables, we should also consider the state-space sizes of the separators and clusters.
 
 
 The construction
 of a JT that we have given
 guarantees that the JT will have a property,
 crucial
-for belief propagation,  called the {\bf running intersection property}.
-Suppose two clusters $K_1$ and $K_n$ share a common variable $\rvx$.
-Then every cluster along the unique path 
-$K_1-K_2-\ldots -K_n$
-between $K_1$ and $K_n$ must also contain $\rvx$.
+for belief propagation,  called the {\bf running intersection property} (RIP).
+Suppose variable $\rvx$
+appears only in clusters $\{K_1, K_2, \cdots, K_n\}$.
+Then this family of clusters is connected
+by sepsets.
+In Table \ref{tab-running-int-prop},
+we check that the JT we've constructed for $\calb$ does indeed satisfy the RIP.
 
 Note that each family of bnet $\calb$ is contained in a cluster. This is because moralization makes each family a clique and
 triangulation only adds edges; it never removes edges.
@@ -604,6 +627,67 @@ $$
 \label{fig-jtree-8vertex-hd-bnet}
 \end{figure}
 
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|
+>{\columncolor[HTML]{FFFFFF}}l |l|l|}
+\hline
+\cellcolor[HTML]{9AFF99}vertex & \cellcolor[HTML]{9AFF99}cluster containing it & \cellcolor[HTML]{9AFF99}connected? \\ \hline
+$\rva$ & $K_4$ & \cellcolor[HTML]{FFFFFF}yes \\ \hline
+$\rvb$ & $K_4,K_5$ & yes \\ \hline
+$\rvc$ & $K_4,K_5,K_6,K_3$ & yes \\ \hline
+$\rvd$ & $K_5,K_6,K_1$ & yes \\ \hline
+$\rve$ & $K_2,K_3,K_6,K_1$ & yes \\ \hline
+$\rvf$ & $K_1$ & yes \\ \hline
+$\rvg$ & $K_2,K_3$ & yes \\ \hline
+$\rvh$ & $K_2$ & yes \\ \hline
+\end{tabular}
+\caption{Verification that  the
+JT we've constructed for $\calb$ does satisfy the running intersection property.}
+\label{tab-running-int-prop}
+\end{table}
+
+\section{Message Passing}
+\beq
+\bcen
+\xymatrix{
+\rva
+\ar[d]\ar[dr]
+\\
+\rvb\ar[d]
+&\rvc\ar[d]\ar[r]
+&\rvg\ar[d]
+\\
+\rvd\ar[d]
+&\rve\ar[dl]\ar[r]
+&\rvh
+\\
+\rvf
+}
+\ecen
+\left\{
+\begin{array}{lll}
+K_1=\rvd\rve\rvf 
+&&\phi(d,e,f)= P(f|d,e)
+\\
+K_2=\rve\rvg\rvh
+&&\phi(e,g,h)=P(h|e,g)
+\\
+K_3=\rvc\rve\rvg
+&& \phi(g,c)=P(g|c)
+\\
+K_4=\rva\rvb\rvc
+&& \phi(a,b,c)=P(b|a)P(c|a)P(a)
+\\
+K_5=\rvb\rvc\rvd
+&&\phi(b,d)=P(d|b)
+\\
+K_6=\rvc\rvd\rve
+&& \phi(c,e)=P(e|c)
+\end{array}
+\right.
+\eeq
 
 
 \end{document}
