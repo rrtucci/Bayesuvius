@@ -594,6 +594,13 @@ we will associate a product
 of the bnet's conditional distributions
 $P(x|x_{pa(\rvx)})$
 with each cluster.
+See Fig.\ref{fig-cluster-pots-v8} where we define 
+for
+each cluster of $\calb$,
+a potential equal to the
+conditional distributions
+$P(x|x_{pa(\rvx)})$
+contained in that cluster.
 
 
 
@@ -642,4 +649,617 @@ $\rvh$ & $K_2$ & yes \\ \hline
 JT we've constructed for $\calb$ does satisfy the running intersection property.}
 \label{tab-running-int-prop}
 \end{table}
+
+\begin{figure}[h!]
+$$
+\bcen
+\xymatrix{
+\rva
+\ar[d]\ar[dr]
+\\
+\rvb\ar[d]
+&\rvc\ar[d]\ar[r]
+&\rvg\ar[d]
+\\
+\rvd\ar[d]
+&\rve\ar[dl]\ar[r]
+&\rvh
+\\
+\rvf
+}
+\ecen
+\left\{
+\begin{array}{lll}
+K_1=\rvd\rve\rvf 
+&&\phi_1(d,e,f)\larrow P(f|d,e)
+\\
+K_2=\rve\rvg\rvh
+&&\phi_2(e,g,h)\larrow P(h|e,g)
+\\
+K_3=\rvc\rve\rvg
+&& \phi_3(c,e,g)\larrow P(g|c)
+\\
+K_4=\rva\rvb\rvc
+&& \phi_4(a,b,c)\larrow P(b|a)P(c|a)P(a)
+\\
+K_5=\rvb\rvc\rvd
+&&\phi_5(b,c,d)\larrow P(d|b)
+\\
+K_6=\rvc\rvd\rve
+&& \phi_6(c,d,e)\larrow P(e|c)
+\end{array}
+\right.
+$$
+\caption{Cluster potentials for $\calb$.}
+\label{fig-cluster-pots-v8}
+\end{figure}
+
+\section{Message Passing}
+
+One can use the JT just constructed to 
+calculate, via {\bf message passing}, conditional 
+probabilities such as 
+$P(y|\rvx=1)$ where $\rvx$ and $\rvy$ are two nodes
+of the original bnet.
+To explain message 
+passing, we will first do
+some examples and then 
+give the general
+rules. 
+
+\hrule
+Example 1: Calculate $P(a|\rvh=1)$ for $\calb$.
+
+Forward pass
+for $P(a|\rvh=1)$ (see Fig.\ref{fig-fp-prob-a-if-h}).
+It goes from leaves to evidence:
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_2\ar@{-->}@/^2pc/[rrrr]
+&K_3\ar[l]
+&K_6\ar[l]
+&K_5\ar[l]
+&K_4\ar[l]
+\\
+&&
+K_1\ar[u]
+}$$
+\caption{Forward pass steps  for $P(a|\rvh=1)$.
+Dashed arrow portrays $P(a|\rvh=1)$.}
+\label{fig-fp-prob-a-if-h}
+\end{figure}
+
+\begin{enumerate}
+\item $m_{4\to 5}(b,c)=\sum_a \phi_4 
+\underbrace{m_{\eset\to 4}}_{1}= P(b,c)$
+
+\item
+$m_{5\to 6}(c,d)=\sum_b \phi_5 m_{4\to 5}
+=\sum_b P(d|b)P(b,c)=P(c,d)$
+\item
+$
+m_{1\to 6}(d,e)=\sum_f \phi_1
+\underbrace{m_{\eset\to 1}}_{1} =\sum_f P(
+f|d,e)=1
+$
+
+\item 
+$m_{6\to 3}(c,e)=
+\sum_d \phi_6 m_{5\to 6}m_{1\to 6}
+=\sum_d P(e|c)P(c,d)(1)=P(c,e)
+$
+
+\item
+$m_{3\to 2}(e,g)
+=
+\sum_c \phi_3 m_{6\to 3}=
+\sum_c P(g|c)P(c,e)=P(e,g)$
+
+
+\end{enumerate}
+
+Backward pass for $P(a|\rvh=1)$ (see Fig.\ref{fig-backp-prob-a-if-h}).
+It goes from evidence back to 
+hypothesis. We define first step of the backward pass as the  one with the delta function for the evidence.
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_2\ar@{-->}@/^2pc/[rrrr]
+\ar[r]
+&K_3\ar[r]
+&K_6\ar[r]
+&K_5\ar[r]
+&K_4
+\\
+&&
+K_1\ar[u]
+}$$
+\caption{Backward pass steps  for $P(a|\rvh=1)$.
+Dashed arrow portrays $P(a|\rvh=1)$.}
+\label{fig-backp-prob-a-if-h}
+\end{figure}
+
+\begin{enumerate}
+\item
+$m_{2\to 3}(e, g, \rvh=1)=
+\phi_2(e, g)m_{3\to 2}(e,g)\delta_h^1
+=P(\rvh=1|e,g)P(e,g)\\= P(\rvh=1, e,g)
+$
+
+\item $m_{3\to 6} (c,e,\rvh=1)=\sum_g \phi_3 m_{2\to 3}=\sum_g P(g|c) P(\rvh=1, e,g)= P(\rvh=1,e|c)
+$
+
+\item
+$m_{6\to 5}(c,d,\rvh=1)=
+\sum_e \phi_6 m_{3\to 6} m_{1\to 6}=
+\sum_e P(e|c)P(\rvh=1,e|c)(1)
+$
+
+\item
+$m_{5 \to 4}(b,c,\rvh=1)=
+\sum_d \phi_5 m_{6\to 5}
+=\sum_d P(d|b)\sum_e P(e|c)P(\rvh=1,e|c)\\=
+\sum_e P(e|c)P(\rvh=1,e|c)$
+
+\item 
+$\phi(a, \rvh=1)= \sum_{b,c}\phi_4 m_{5\to 4}=\sum_{b,c}P(b|a)P(c|a)P(a)\sum_e P(e|c)P(\rvh=1,e|c)\\=P(\rvh=1,a)$
+
+
+\end{enumerate}
+
+
+Final answer (application of Bayes Rule)
+
+
+\beq
+P(a|\rvh=1)=
+\frac{P(a, \rvh=1)}
+{\sum_a numerator}
+=
+\frac{P(\text{hypothesis}, \text{evidence})}
+{\sum_{\text{hypothesis}} numerator}
+\eeq
+
+\beq
+P(a, \rvh=1) =
+\underbrace{\sum_{e,g}P(a,\rvh=1|e,g)
+}_{\text{backward pass}}
+\underbrace{P(e, g)}_{\text{forward pass}}
+\eeq
+\hrule
+Example 2: Calculate $P(d|\rvg=1)$ for $\calb$. 
+
+Forward pass
+for $P(d|\rvg=1)$ (see Fig.\ref{fig-fp-prob-d-if-g}).
+It goes from leaves to evidence:
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_2\ar[r]
+&K_3
+\ar@{-->}@/^2pc/[rr]
+&K_6\ar[l]
+&K_5\ar[l]
+&K_4\ar[l]
+\\
+&&
+K_1\ar[u]
+}$$
+\caption{Forward pass steps  for $P(d|\rvg=1)$.
+Dashed arrow portrays $P(d|\rvg=1)$.}
+\label{fig-fp-prob-d-if-g}
+\end{figure}
+
+\begin{enumerate}
+
+
+\item
+$m_{4\to 5}(b,c)=
+\sum_a \phi_4
+\underbrace{m_{\eset\to 4}}_{1}= \sum_a
+P(b|a)P(c|a)P(a)=P(b,c)$
+
+\item
+$m_{5\to 6}(c,d)=
+\sum_b \phi_5 m_{4\to 5}=
+\sum_b P(d|b)P(b,c)= P(c,d)$
+
+\item
+$m_{1\to 6}(d,e)=
+\sum_f \phi_1
+\underbrace{m_{\eset\to 1}}_{1}=
+\sum_f P(f|d,e)=1
+$
+
+\item
+$m_{6 \to 3}(c,e)=
+\sum_d \phi_6
+m_{5\to 6}
+m_{1\to 6}
+=\sum_d P(e|c)P(c,d)=
+P(c,e)$
+
+\item
+$m_{2\to 3}(e,g)=\sum_h \phi_2 
+\underbrace{m_{\eset\to 2}}_{1}=
+\sum_h P(h|e, g)=1$
+
+
+\end{enumerate}
+
+Backward pass for $P(d|\rvg=1)$ (see Fig.\ref{fig-backp-prob-d-if-g}).
+It goes from evidence back to 
+hypothesis. We define first step of the backward pass as the  one with the delta function for the evidence.
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_2
+&K_3\ar[r]
+\ar@{-->}@/^2pc/[rr]
+&K_6\ar[r]
+&K_5
+&K_4\ar[l]
+\\
+&&
+K_1\ar[u]
+}$$
+\caption{Backward pass steps  for $P(d|\rvg=1)$.
+Dashed arrow portrays $P(d|\rvg=1)$.}
+\label{fig-backp-prob-d-if-g}
+\end{figure}
+
+
+\begin{enumerate}
+
+
+\item
+$m_{3 \to 6}(c,e, \rvg=1)=
+\sum_g \phi_3 m_{2\to 3}\delta_g^1=
+\sum_g P(g|c)\delta_g^1
+=
+P(\rvg=1|c)$
+
+\item
+$m_{1\to 6}(d,e)=
+\sum_f \phi_1
+\underbrace{m_{\eset\to 1}}_{1}=
+\sum_f P(f|d,e)=1
+$
+
+\item
+$m_{6\to 5}(c,d, \rvg=1)=
+\sum_e \phi_6 m_{3\to 6}
+m_{1\to 6}=
+\sum_e P(e|c)P(\rvg=1|c)=
+P(\rvg=1|c)
+$
+
+\item
+$m_{4\to 5}(b,c)=
+\sum_a \phi_4
+\underbrace{m_{\eset\to 4}}_{1}= \sum_a
+P(b|a)P(c|a)P(a)=P(b,c)$
+
+\item
+$\phi(d,\rvg=1)=
+\sum_{b,c}
+\phi_5 
+m_{4\to 5}
+m_{6\to 5}
+=
+\sum_{b,c}
+P(d|b)P(b,c)P(\rvg=1|c)
+$
+
+\end{enumerate}
+
+\beq
+P(d|\rvg=1)=
+\frac{\phi( d,\rvg=1)}{\sum_d
+numerator}
+\eeq
+\newpage
+\hrule Six node Markov Chain $\calm$
+
+
+\begin{figure}[h!]
+$$
+\begin{array}{c}
+\xymatrix{
+\rvx_6
+&\rvx_5\ar[l]
+&\rvx_4\ar[l]
+&\rvx_3\ar[l]
+&\rvx_2\ar[l]
+&\rvx_1\ar[l]
+}
+\left\{
+\begin{array}{l}
+\phi_1(x_2, x_1)= P(x_2|x_1)P(x_1)
+\\
+\phi_2(x_3, x_2)= P(x_3|x_2)
+\\
+\phi_3(x_4, x_3)= P(x_4|x_3)
+\\
+\phi_4(x_5, x_4)= P(x_5|x_4)
+\\
+\phi_5(x_6, x_5)= P(x_6|x_5)
+\end{array}
+\right.
+\\
+\\
+{\def \objectstyle{\hbox}
+\entrymodifiers={++[F-:<3pt>]}
+\xymatrix@R=3pc@C=3pc{
+${\bcen\rvx_6\rvx_5\\ K_5\ecen}$
+\ar@{-}[r]^{\rvx_5}
+&${\bcen \rvx_5\rvx_4\\K_4\ecen}$
+\ar@{-}[r]^{\rvx_4}
+&${\bcen \rvx_4\rvx_3\\K_3\ecen}$
+\ar@{-}[r]^{\rvx_3}
+&${\bcen \rvx_3\rvx_2\\K_2\ecen}$
+\ar@{-}[r]^{\rvx_2}
+&${\bcen \rvx_2\rvx_1\\K_1\ecen}$
+}}
+\end{array}
+$$
+\caption{Six node Markov chain, its junction tree and its cluster potentials. Henceforth,
+we will refer to this bnet as $\calm$}
+\label{fig-5node-markov}
+\end{figure}
+
+
+\hrule
+Example 3: Calculate $P(x_1|\rvx_6=1)$ for $\calm$.
+
+Forward pass
+for $P(x_1|\rvx_6=1)$ (see Fig.\ref{fig-fp-prob-x1-if-x6}).
+It goes from leaves to evidence:
+
+
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_5\ar@{-->}@/^2pc/[rrrr]
+&K_4\ar[l]
+&K_3\ar[l]
+&K_2\ar[l]
+&K_1\ar[l]
+}$$
+\caption{Forward pass steps  for $P(x_1|\rvx_6=1)$.
+Dashed arrow portrays $P(x_1|\rvx_6=1)$.}
+\label{fig-fp-prob-x1-if-x6}
+\end{figure}
+
+\begin{enumerate}
+
+\item
+$m_{1\to 2}(x_2)= \sum_{x_1}\phi_1
+\underbrace{m_{\eset\to 1}}_{1}= \sum_{x_1}P(x_2|x_1)P(x_1)=P(x_2)$
+
+\item $m_{2\to 3}(x_3)=
+\sum_{x_2}\phi_2 m_{1\to 2}=
+\sum_{x_2}P(x_3|x_2)P(x_2)= P(x_3)$
+
+\item $m_{3\to 4}(x_4)=
+\sum_{x_3}\phi_3 m_{2\to 3}=
+\sum_{x_3}P(x_4|x_3)P(x_3)= P(x_4)$
+
+\item $m_{4\to 5}(x_5)=
+\sum_{x_4}\phi_4 m_{3\to 4}=
+\sum_{x_4}P(x_5|x_4)P(x_4)= P(x_5)$
+
+\end{enumerate}
+
+Backward pass for $P(x_1|\rvx_6=1)$ (see Fig.\ref{fig-backp-prob-x1-if-x6}).
+It goes from evidence back to 
+hypothesis. We define first step of the backward pass as the  one with the delta function for the evidence.
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_5\ar@{-->}@/^2pc/[rrrr]
+\ar[r]
+&K_4\ar[r]
+&K_3\ar[r]
+&K_2\ar[r]
+&K_1
+}$$
+\caption{Backward pass steps  for $P(x_1|\rvx_6=1)$.
+Dashed arrow portrays $P(x_1|\rvx_6=1)$.}
+\label{fig-backp-prob-x1-if-x6}
+\end{figure}
+
+\begin{enumerate}
+
+\item $m_{5\to 4}(x_5)=\sum_{x_6}\phi_5 \delta_{x_6}^1=\sum_{x_6}P(x_6|x_5)\delta_{x_6}^1=
+P(\rvx_6=1|x_5)$
+
+\item $m_{4\to 3}(x_4)= \sum_{x_5}\phi_4 m_{5\to 4}=
+\sum_{x_5}
+P(x_5|x_4)P(\rvx_6=1, x_5)= P(\rvx_6=1|x_4)$
+
+\item $m_{3\to 2}(x_3)= \sum_{x_4}\phi_3 m_{4\to 3}=
+\sum_{x_4}
+P(x_4|x_3)P(\rvx_6=1, x_4)= P(\rvx_6=1|x_3)$
+
+\item $m_{2\to 1}(x_2)= \sum_{x_3}\phi_2 m_{3\to 2}=
+\sum_{x_3}
+P(x_3|x_2)P(\rvx_6=1, x_3)= P(\rvx_6=1|x_2)$
+
+\item $\phi(\rvx_6=1, x_1)=\phi_1 m_{2\to 1}
+=\sum_{x_2} P(x_2, x_1)P(\rvx_6=1|x_2)=
+P(\rvx_6=1, x_1)$
+
+
+\end{enumerate}
+
+\beq
+P(x_1|\rvx_6=1)=
+\frac{P(\rvx_6=1, x_1)}
+{\sum_{x_1} numerator}
+\eeq
+\hrule
+Calculate $P(x_2|\rvx_4=1)$ for $\calm$.
+
+Forward pass
+for $P(x_2|\rvx_4=1)$ (see Fig.\ref{fig-fp-prob-x2-if-x4}).
+It goes from leaves to evidence:
+
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_5\ar[r]
+&K_4
+\ar@{-->}@/^2pc/[rr]
+&K_3\ar[l]
+&K_2\ar[l]
+&K_1\ar[l]
+}$$
+\caption{Forward pass steps  for $P(x_2|\rvx_4=1)$.
+Dashed arrow portrays $P(x_2|\rvx_4=1)$.}
+\label{fig-fp-prob-x2-if-x4}
+\end{figure}
+
+\begin{enumerate}
+
+\item
+$m_{1\to 2}(x_2)= \sum_{x_1}\phi_1
+\underbrace{m_{\eset\to 1}}_{1}= \sum_{x_1}P(x_2|x_1)P(x_1)=P(x_2)$
+
+\item $m_{2\to 3}(x_3)=
+\sum_{x_2}\phi_2 m_{1\to 2}=
+\sum_{x_2}P(x_3|x_2)P(x_2)= P(x_3)$
+
+\item $m_{3\to 4}(x_4)=
+\sum_{x_3}\phi_3 m_{2\to 3}=
+\sum_{x_3}P(x_4|x_3)P(x_3)= P(x_4)$
+
+\item $m_{5\to 4}(x_5)=
+\sum_{x_6} \phi_5
+\underbrace{m_{\eset\to 5}}_{1}=
+\sum_{x_6} P(x_6|x_5)=1$
+
+\end{enumerate}
+
+Backward pass for $P(x_2|\rvx_4=1)$ (see Fig.\ref{fig-backp-prob-x2-if-x4}).
+It goes from evidence back to 
+hypothesis. We define first step of the backward pass as the  one with the delta function for the evidence.
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_5
+&K_4\ar[r]
+\ar@{-->}@/^2pc/[rr]
+&K_3\ar[r]
+&K_2
+&K_1\ar[l]
+}$$
+\caption{Backward pass steps  for $P(x_2|\rvx_4=1)$.
+Dashed arrow portrays $P(x_2|\rvx_4=1)$.}
+\label{fig-backp-prob-x2-if-x4}
+\end{figure}
+
+\begin{enumerate}
+\item
+$m_{4\to 3}(x_4)= \sum_{x_5}\phi_4 m_{5\to 4}\delta_{x_4}^1
+=\sum_{x_5} P(x_5|x_4)\delta_{x_4}^1
+=
+\delta_{x_4}^1$
+
+\item
+$m_{3\to 2}(x_3)=
+\sum_{x_4} \phi_3 m_{4\to 3}=
+\sum_{x_4}P(x_4|x_3)
+\delta_{x_4}^1=
+P(\rvx_4=1|x_3)$
+
+\item
+$m_{1\to 2}(x_2)=
+\sum_{x_1}\phi_4=
+\sum_{x_1}P(x_1, x_2)=P(x_2)$
+
+\item
+$\phi(\rvx_4=1, x_2)=
+\sum_{x_3}
+\phi_2 m_{3\to 2}m_{1\to 2}=\sum_{x_3} P(x_3|x_2)P(\rvx_4=1|x_3)P(x_2)$
+
+\end{enumerate}
+
+\beq
+P(x_2|\rvx_4=1)=
+\frac{\phi(\rvx_4=1, x_2)}
+{\sum_{x_2} numerator}
+\eeq
+
+
+
+\hrule
+General formulae for message passing
+
+
+Let
+
+$C_k=$ $k$th cluster= node of JT
+and set of nodes of bnet.
+For example $C_1=\{\rva, \rvb, \rvc\}=\rva\rvb\rvc$.
+
+$S_{ij}=C_i\cap C_k=$ sepset (separation set) between
+cluster $C_i$ and $C_j$ 
+
+$[C,\$]=$ set containing $C$ and
+clusters 
+that precede cluster $C$
+
+$\cup[C,\$]=\cup_{C'\in [C,  \$]}C'=$ set containing all
+the bnet nodes 
+contained in  clusters in $[C, \$]$
+
+$ind([C_i, \$])=$
+indices of clusters in $[C_i, \$]$.
+
+$x_A=$ instantiation of 
+nodes in any set of bnet nodes $A$. 
+
+$fam(C)=$ clusters that are in the family of cluster $C$, including $C$ itself. Also called inclusive neighbors
+of $C$.
+
+Recursive definition
+of message passing:
+
+\beq
+m_{i\to j}(x_{S_{ij}})=
+\sum_{x_{\cup[C_i, \$]-S_{ij}}}
+\underbrace{\prod_{C\in [C_i, \$]}
+\phi_C(x_C)}_{
+\prod_{k\in ind[C_i, \$]}
+\phi_k(x_{C_k})
+}
+\eeq
+
+\beqa
+m_{i\to j}(x_{S_{ij}})&=&
+\sum_{x_{C_i-S_{ij}}}
+\phi_i(x_{C_i})
+\prod_{k\in ind(fam(C_i)-C_j)}
+m_{k\to i}(x_{S_{ki}})
+\\
+&=&
+\bcen
+\xymatrix{
+&&m_{1\to i}(S_{1i})
+\ar[dl]
+\\
+\sum_{x_{C_i-S_{ij}}}
+&\ar[l]|j
+\phi_i(x_{C_i})
+\ar[lu]\ar[ld]
+&m_{2\to i}(S_{2i})
+\ar[l]
+\\
+&&m_{3\to i}(S_{3i})
+\ar[ul]
+}
+\ecen
+\eeqa
 
