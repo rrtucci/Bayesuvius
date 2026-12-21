@@ -4,12 +4,13 @@ The Junction Tree (JT)
 algorithm
 is an algo
 for evaluating
-exact marginals
-of a bnet, 
-including cases in which
-some nodes are fixed to a single state.
-(fixed nodes
+\ul{exact} marginals
+of a bnet in which
+each conditioned node is fixed to a single state.
+(the states of the fixed nodes
 are called the a priori evidence.)
+
+The idea 
 
 The JT algo
 starts by  
@@ -19,7 +20,7 @@ so as  to
 transform the bnet into an undirected tree graph.
 Then it applies
 Pearl Belief Propagation (see
-Chapter \ref{ch-mpass}) to the ensuing polytree.
+Chapter \ref{ch-mpass}) (a.k.a. message passing) to the ensuing polytree.
 The first breakthrough 
 paper to achieve this agenda in full
 was Ref.\cite{lauritzen1988}
@@ -35,7 +36,7 @@ code the JT algo, I
 strongly recommend 
 Ref.\cite{huang1996}.
 Ref.\cite{huang1996} is 
-an excellent \qt{cookbook paper}
+a good \qt{cookbook paper}
 for programmers of the JT algo. My
 open source  
 program QuantumFog (see Ref.\cite{qfog})
@@ -118,6 +119,10 @@ $$
 \caption{$(a)$ Example bnet $\calb$. $(b)$  Moral graph $moral(\calb)$ of bnet $\calb$. Moralization adds the two green edges. $(c)$ Chordal graph $chordal(\calb)$ of $\calb$. Triangulation adds the two red edges.}
 \label{fig-hd-8vertex-bnet}
 \end{figure}
+
+This chapter is divided into
+2 parts: (1) Construction of the JT, (2) Message passing
+
 \section{Construction of Junction Tree}
 
 \subsection{Construction of moral graph}
@@ -125,11 +130,11 @@ $$
 
 To construct the {\bf moral graph }
 $moral(\calg)$
-of a our example bnet $\calg$, we do as follows:
+of any bnet $\calg$, we do as follows:
 
 \begin{enumerate}
 \item
-marry the parents
+\qt{marry} the parents
 of all nodes with more than one parent. 
 If a node has more than 2 parents, we marry every pair of them, making the set
 of parents a clique (i.e., fully connected subgraph) 
@@ -148,7 +153,7 @@ shows the final result $moral(\calb)$.
 
 
 An UG is {\bf chordal}
-if every cycle of length four or greater has a chord (i.e., edge). {\bf Triangulation} adds further edges to an UG to make the graph chordal.
+if every cycle of length four or greater has a chord. A {\bf chord} is an edge connecting non-adjacent nodes. {\bf Triangulation} adds further edges to an UG to make the graph chordal.
 
 Triangulation is the operation that makes the junction-tree construction possible.
 Chordal graphs have a special property: their maximal cliques can be arranged into a tree satisfying the running intersection property.
@@ -160,8 +165,8 @@ there is a greedy algorithm called the {\bf Vertex Elimination Procedure (VEP)} 
 The VEP consists of 
 2 steps:
 \begin{enumerate} \item choose a {\bf vertex elimination ordering}.
-The authors of ******%\cite{huang1996}
-discuss heuristics for choosing elimination orderings because finding an optimal triangulation is computationally difficult. The best triangulations
+The authors of Ref.\cite{huang1996}
+discuss heuristics for choosing elimination orderings because finding an optimal ordering and thus triangulation is computationally difficult. The best triangulations
 minimize the {\bf tree width}, which is defined as 
 
 \beq
@@ -189,7 +194,7 @@ determined as follows:
 in the vertex ordering.
 \item  Examine all its remaining neighbors.
 \item Connect every pair of those neighbors that is not already connected.
-\item Record new edges added.
+\item Remember new edges added.
 \item Remove $\rvx$ from the graph.
 \item Repeat until all vertices have been eliminated.
 \end{enumerate}
@@ -264,7 +269,7 @@ $$
 \ar@{-}[dr]
 \\
 \rvb\ar@{-}[d]
-\ar@{-}[r]
+\ar@{-}@[red][r]
 &\rvc\ar@{-}[d]
 &
 \\
@@ -281,13 +286,13 @@ $$
 \bcen
 \xymatrix{%5
 \Circle{\rvb}\ar@{-}[d]
-\ar@{-}[r]
+\ar@{-}@[red][r]
 &\rvc\ar@{-}[d]
 &
 \\
 \rvd
 \ar@{-}@[green][r]
-\ar@{-}[ru]
+\ar@{-}@[red][ru]
 &\rve
 &
 }
@@ -300,7 +305,7 @@ $$
 \\
 \rvd
 \ar@{-}@[green][r]
-\ar@{-}[ru]
+\ar@{-}@[red][ru]
 &\rve
 &
 }
@@ -326,7 +331,8 @@ $$
 \caption{Vertex Elimination Procedure (VEP) for $\calb$.
 Steps 1 to 8.  Circled vertex
 in each graph  is next vertex in line
-for elimination.}
+for elimination.
+Two new edges are added: $\rvb-\rvc$ and $\rvc-\rvd$}
 \label{fig-VEP-V8}
 \end{figure}
 Fig.\ref{fig-VEP-V8}
@@ -409,7 +415,7 @@ $\{\rva,\rvb,\rvc\}$.}
 
 \beq
 K_1=\rvd\rve\rvf,\quad
-K_2=\rve\rvg\rvf,\quad
+K_2=\rve\rvg\rvh,\quad
 K_3=\rvc\rve\rvg,\quad
 K_4=\rva\rvb\rvc,\quad
 K_5=\rvb\rvc\rvd,\quad
@@ -465,11 +471,11 @@ It's not too interesting
 because all
 the weights are the same, 2.
 
-\subsection{Construction of Minimum Spanning Tree}
+\subsection{Construction of Max Spanning Tree}
 
 In this step, we finally 
 complete the construct of 
-the junction tree.
+the JT.
 To do this,
 we find a 
 maximum spanning tree of the
@@ -487,12 +493,12 @@ is it calculated?
 Consider  a connected, 
 weighted UG $\calg_w$ called the base graph.
  A {\bf spanning tree} of $\calg_w$ is a tree that touches all the nodes
-of $\calg_w$. A {\bf maximum spanning tree} (MST) of $\calg_w$ is  a
+of $\calg_w$. A {\bf maximum spanning tree} (MaxST) of $\calg_w$ is  a
 spanning tree for which the sum
-of weights (called the {\bf cost}) is maximum. MSTs are not unique.
+of weights (called the {\bf cost}) is maximum.\footnote{In some cases we want to minimize the cost instead of maximizing it. In such cases, we want a minimum instead of a maximum spanning tree.} MaxSTs are not unique.
 
-Finding a MSTs is an NP-hard
-hard problem, but there is a simple greedy algorithm for finding an approximate MST called the {\bf Kruskal algorithm} (KA).
+Finding a MaxSTs is an NP-hard
+hard problem, but there is a simple greedy algorithm for finding an approximate MaxST called the {\bf Kruskal algorithm} (KA).
 
 The KA consist of the following steps:
 
@@ -501,22 +507,23 @@ base graph $\calg_w$.
 
 \begin{enumerate} 
 \item Sort the $\calg_w$ edges from highest to 
-highest weight.
+lowest weight.
 
 \item
 Start a tree $\calt$ with just the unconnected nodes of $\calg_w$. 
 Keep adding edges to $\calt$  until all nodes are touched. Choose an edge out of the remaining ones if it has the lowest weight
-amongst them. Don't add, skip,  any edge that would create a cycle.
+amongst them. Don't add (i.e., skip) any edge that would create a cycle.
 \end{enumerate}
 The KA also works 
-for disconnected weighted UG, but 
+for a disconnected weighted UG, but 
 we don't need that case here.
 
 \begin{figure}[h!]
 \centering
 \includegraphics[width=3in]
 {chow/spanning-tree.png}
-\caption{Simple example of Kruskal's algorithm}
+\caption{Simple example of using Kruskal's algorithm
+to find a max-ST}
 \label{fig-eg-junc-tree-v4}
 \end{figure}
 
@@ -525,7 +532,7 @@ for a simple example of Kruskal's algorithm.
 
 Deciding whether an edge will create a
 cycle or not is trivial
-for a human to do visually while keeping track of the algorithm with a latest graph. But for a
+for a human to do visually while keeping track of the algorithm with the latest graph. But for a
 computer or for a human not looking at the latest graph,
 a very efficient way of avoiding cycles is
 to keep track of the latest family of disjoint sets (DS).
@@ -560,25 +567,24 @@ intersection between
 the two max-cliques being connected.
 In a JT graph,
 the nodes/vertices are called
-{\bf clusters} and edge labels  are called 
+{\bf clusters} and the edge labels  are called 
 {\bf sepsets} (separator sets).
 
 For larger junction trees, merely connecting intersecting clusters isn't complete instructions on how to construct a junction tree.
 That is were we use the Kruskal
 algorithm to find a maximum 
-spanning tree (MST) and call the
+spanning tree (MaxST) and call the
 resulting tree the junction tree,
 after we replace the weights of the 
-MST by sepsets.
+MaxST by sepsets.
 
-Caveat: When choosing a maximum spanning tree, the intersection cardinality is sufficient for the structural running-intersection construction. For computational optimization with non-binary variables, we should also consider the state-space sizes of the separators and clusters.
 
 
 The construction
 of a JT that we have given
 guarantees that the JT will have a property,
 crucial
-for belief propagation,  called the {\bf running intersection property} (RIP).
+for message passing,  called the {\bf running intersection property} (RIP).
 Suppose variable $\rvx$
 appears only in clusters $\{K_1, K_2, \cdots, K_n\}$.
 Then this family of clusters is connected
@@ -598,6 +604,7 @@ See Fig.\ref{fig-cluster-pots-v8} where we define
 for
 each cluster of $\calb$,
 a potential equal to the
+product of the
 conditional distributions
 $P(x|x_{pa(\rvx)})$
 contained in that cluster.
@@ -702,7 +709,7 @@ probabilities such as
 $P(y|\rvx=1)$ where $\rvx$ and $\rvy$ are two nodes
 of the original bnet.
 To explain message 
-passing, we will first do
+passing, we will first give
 some examples and then 
 give the general
 rules. 
@@ -710,9 +717,9 @@ rules.
 \hrule
 Example 1: Calculate $P(a|\rvh=1)$ for $\calb$.
 
-Forward pass
+First pass
 for $P(a|\rvh=1)$ (see Fig.\ref{fig-fp-prob-a-if-h}).
-It goes from leaves to evidence:
+It goes from leaves to root of tree:
 
 \begin{figure}[h!]
 $$\xymatrix{
@@ -725,7 +732,7 @@ K_2\ar@{-->}@/^2pc/[rrrr]
 &&
 K_1\ar[u]
 }$$
-\caption{Forward pass steps  for $P(a|\rvh=1)$.
+\caption{First pass steps  for $P(a|\rvh=1)$.
 Dashed arrow portrays $P(a|\rvh=1)$.}
 \label{fig-fp-prob-a-if-h}
 \end{figure}
@@ -759,9 +766,9 @@ $m_{3\to 2}(e,g)
 
 \end{enumerate}
 
-Backward pass for $P(a|\rvh=1)$ (see Fig.\ref{fig-backp-prob-a-if-h}).
-It goes from evidence back to 
-hypothesis. We define first step of the backward pass as the  one with the delta function for the evidence.
+Second pass for $P(a|\rvh=1)$ (see Fig.\ref{fig-2p-prob-a-if-h}).
+It goes from 
+root back to leaves of tree. 
 
 \begin{figure}[h!]
 $$\xymatrix{
@@ -775,26 +782,30 @@ K_2\ar@{-->}@/^2pc/[rrrr]
 &&
 K_1\ar[u]
 }$$
-\caption{Backward pass steps  for $P(a|\rvh=1)$.
+\caption{Second pass steps  for $P(a|\rvh=1)$.
 Dashed arrow portrays $P(a|\rvh=1)$.}
-\label{fig-backp-prob-a-if-h}
+\label{fig-2p-prob-a-if-h}
 \end{figure}
 
 \begin{enumerate}
 \item
 $m_{2\to 3}(e, g, \rvh=1)=
-\phi_2(e, g)m_{3\to 2}(e,g)\delta_h^1
+\phi_2m_{3\to 2}\delta_h^1
 =P(\rvh=1|e,g)P(e,g)\\= P(\rvh=1, e,g)
 $
 
 \item $m_{3\to 6} (c,e,\rvh=1)=\sum_g \phi_3 m_{2\to 3}=\sum_g P(g|c) P(\rvh=1, e,g)= P(\rvh=1,e|c)
 $
+\item 
+$m_{1\to 6}(d,e, \rvh=1)=1$\quad(known from first pass)
 
 \item
 $m_{6\to 5}(c,d,\rvh=1)=
-\sum_e \phi_6 m_{3\to 6} m_{1\to 6}=
+\sum_e \phi_6 m_{3\to 6}m_{1\to 6}=
 \sum_e P(e|c)P(\rvh=1,e|c)(1)
 $
+
+
 
 \item
 $m_{5 \to 4}(b,c,\rvh=1)=
@@ -803,7 +814,7 @@ $m_{5 \to 4}(b,c,\rvh=1)=
 \sum_e P(e|c)P(\rvh=1,e|c)$
 
 \item 
-$\phi(a, \rvh=1)= \sum_{b,c}\phi_4 m_{5\to 4}=\sum_{b,c}P(b|a)P(c|a)P(a)\sum_e P(e|c)P(\rvh=1,e|c)\\=P(\rvh=1,a)$
+$\phi(a, \rvh=1)= \sum_{b,c}\phi_4 m_{5\to 4}=\sum_{b,c}P(b|a)P(c|a)P(a)\sum_e P(e|c)P(\rvh=1,e|c)\\=P(a, \rvh=1)$
 
 
 \end{enumerate}
@@ -824,20 +835,20 @@ P(a|\rvh=1)=
 \beq
 P(a, \rvh=1) =
 \underbrace{\sum_{e,g}P(a,\rvh=1|e,g)
-}_{\text{backward pass}}
-\underbrace{P(e, g)}_{\text{forward pass}}
+}_{\text{second pass}}
+\underbrace{P(e, g)}_{\text{first pass}}
 \eeq
 \hrule
 Example 2: Calculate $P(d|\rvg=1)$ for $\calb$. 
 
-Forward pass
+First pass
 for $P(d|\rvg=1)$ (see Fig.\ref{fig-fp-prob-d-if-g}).
-It goes from leaves to evidence:
+It goes from leaves to root of tree:
 
 \begin{figure}[h!]
 $$\xymatrix{
-K_2\ar[r]
-&K_3
+K_2
+&K_3\ar[l]
 \ar@{-->}@/^2pc/[rr]
 &K_6\ar[l]
 &K_5\ar[l]
@@ -846,7 +857,7 @@ K_2\ar[r]
 &&
 K_1\ar[u]
 }$$
-\caption{Forward pass steps  for $P(d|\rvg=1)$.
+\caption{First pass steps  for $P(d|\rvg=1)$.
 Dashed arrow portrays $P(d|\rvg=1)$.}
 \label{fig-fp-prob-d-if-g}
 \end{figure}
@@ -877,41 +888,44 @@ $m_{6 \to 3}(c,e)=
 \sum_d \phi_6
 m_{5\to 6}
 m_{1\to 6}
-=\sum_d P(e|c)P(c,d)=
+=\sum_d P(e|c)P(c,d)(1)=
 P(c,e)$
 
-\item
-$m_{2\to 3}(e,g)=\sum_h \phi_2 
-\underbrace{m_{\eset\to 2}}_{1}=
-\sum_h P(h|e, g)=1$
+\item $m_{3\to 2}(e,g)=
+\sum_c \phi_3 m_{6\to 3}=
+\sum_c P(g|c)P(c,e)= P(e,g)$
+
 
 
 \end{enumerate}
 
-Backward pass for $P(d|\rvg=1)$ (see Fig.\ref{fig-backp-prob-d-if-g}).
-It goes from evidence back to 
-hypothesis. We define first step of the backward pass as the  one with the delta function for the evidence.
+Second pass for $P(d|\rvg=1)$ (see Fig.\ref{fig-2p-prob-d-if-g}).
+It goes from root back to leaves of tree.
 
 \begin{figure}[h!]
 $$\xymatrix{
-K_2
+K_2\ar[r]
 &K_3\ar[r]
 \ar@{-->}@/^2pc/[rr]
 &K_6\ar[r]
-&K_5
-&K_4\ar[l]
+&K_5\ar[r]
+&K_4
 \\
 &&
 K_1\ar[u]
 }$$
-\caption{Backward pass steps  for $P(d|\rvg=1)$.
+\caption{Second pass steps  for $P(d|\rvg=1)$.
 Dashed arrow portrays $P(d|\rvg=1)$.}
-\label{fig-backp-prob-d-if-g}
+\label{fig-2p-prob-d-if-g}
 \end{figure}
 
 
 \begin{enumerate}
 
+\item
+$m_{2\to 3}(e,g)=\sum_h \phi_2 
+\underbrace{m_{\eset\to 2}}_{1}=
+\sum_h P(h|e, g)=1$
 
 \item
 $m_{3 \to 6}(c,e, \rvg=1)=
@@ -920,43 +934,36 @@ $m_{3 \to 6}(c,e, \rvg=1)=
 =
 P(\rvg=1|c)$
 
-\item
-$m_{1\to 6}(d,e)=
-\sum_f \phi_1
-\underbrace{m_{\eset\to 1}}_{1}=
-\sum_f P(f|d,e)=1
-$
+\item 
+$m_{1\to 6}(d,e, \rvg=1)=1
+$\quad(known from first pass)
 
 \item
 $m_{6\to 5}(c,d, \rvg=1)=
 \sum_e \phi_6 m_{3\to 6}
-m_{1\to 6}=
-\sum_e P(e|c)P(\rvg=1|c)=
+m_{1\to 6}
+=
+\sum_e P(e|c)P(\rvg=1|c)(1)=
 P(\rvg=1|c)
 $
 
-\item
-$m_{4\to 5}(b,c)=
-\sum_a \phi_4
-\underbrace{m_{\eset\to 4}}_{1}= \sum_a
-P(b|a)P(c|a)P(a)=P(b,c)$
+
 
 \item
-$\phi(d,\rvg=1)=
+$m_{5\to 4}(d,\rvg=1)=
 \sum_{b,c}
 \phi_5 
-m_{4\to 5}
 m_{6\to 5}
 =
 \sum_{b,c}
-P(d|b)P(b,c)P(\rvg=1|c)
+P(d|b)P(\rvg=1|c)
 $
 
 \end{enumerate}
 
 \beq
 P(d|\rvg=1)=
-\frac{\phi( d,\rvg=1)}{\sum_d
+\frac{m_{5\to 4}(d,\rvg=1)}{\sum_d
 numerator}
 \eeq
 \newpage
@@ -1013,9 +1020,9 @@ we will refer to this bnet as $\calm$}
 \hrule
 Example 3: Calculate $P(x_1|\rvx_6=1)$ for $\calm$.
 
-Forward pass
+First pass
 for $P(x_1|\rvx_6=1)$ (see Fig.\ref{fig-fp-prob-x1-if-x6}).
-It goes from leaves to evidence:
+It goes from leaves to root of tree:
 
 
 
@@ -1027,7 +1034,7 @@ K_5\ar@{-->}@/^2pc/[rrrr]
 &K_2\ar[l]
 &K_1\ar[l]
 }$$
-\caption{Forward pass steps  for $P(x_1|\rvx_6=1)$.
+\caption{First pass steps  for $P(x_1|\rvx_6=1)$.
 Dashed arrow portrays $P(x_1|\rvx_6=1)$.}
 \label{fig-fp-prob-x1-if-x6}
 \end{figure}
@@ -1052,9 +1059,8 @@ $m_{1\to 2}(x_2)= \sum_{x_1}\phi_1
 
 \end{enumerate}
 
-Backward pass for $P(x_1|\rvx_6=1)$ (see Fig.\ref{fig-backp-prob-x1-if-x6}).
-It goes from evidence back to 
-hypothesis. We define first step of the backward pass as the  one with the delta function for the evidence.
+Second pass for $P(x_1|\rvx_6=1)$ (see Fig.\ref{fig-2p-prob-x1-if-x6}).
+It goes from root back to leaves of tree. 
 
 \begin{figure}[h!]
 $$\xymatrix{
@@ -1065,58 +1071,58 @@ K_5\ar@{-->}@/^2pc/[rrrr]
 &K_2\ar[r]
 &K_1
 }$$
-\caption{Backward pass steps  for $P(x_1|\rvx_6=1)$.
+\caption{Second pass steps  for $P(x_1|\rvx_6=1)$.
 Dashed arrow portrays $P(x_1|\rvx_6=1)$.}
-\label{fig-backp-prob-x1-if-x6}
+\label{fig-2p-prob-x1-if-x6}
 \end{figure}
 
 \begin{enumerate}
 
-\item $m_{5\to 4}(x_5)=\sum_{x_6}\phi_5 \delta_{x_6}^1=\sum_{x_6}P(x_6|x_5)\delta_{x_6}^1=
+\item $m_{5\to 4}(x_5,\rvx_6=1)=\sum_{x_6}\phi_5 \delta_{x_6}^1=\sum_{x_6}P(x_6|x_5)\delta_{x_6}^1=
 P(\rvx_6=1|x_5)$
 
-\item $m_{4\to 3}(x_4)= \sum_{x_5}\phi_4 m_{5\to 4}=
+\item $m_{4\to 3}(x_4,\rvx_6=1)= \sum_{x_5}\phi_4 m_{5\to 4}=
 \sum_{x_5}
 P(x_5|x_4)P(\rvx_6=1, x_5)= P(\rvx_6=1|x_4)$
 
-\item $m_{3\to 2}(x_3)= \sum_{x_4}\phi_3 m_{4\to 3}=
+\item $m_{3\to 2}(x_3,\rvx_6=1)= \sum_{x_4}\phi_3 m_{4\to 3}=
 \sum_{x_4}
 P(x_4|x_3)P(\rvx_6=1, x_4)= P(\rvx_6=1|x_3)$
 
-\item $m_{2\to 1}(x_2)= \sum_{x_3}\phi_2 m_{3\to 2}=
+\item $m_{2\to 1}(x_2,\rvx_6=1)= \sum_{x_3}\phi_2 m_{3\to 2}=
 \sum_{x_3}
 P(x_3|x_2)P(\rvx_6=1, x_3)= P(\rvx_6=1|x_2)$
 
 \item $\phi(\rvx_6=1, x_1)=\phi_1 m_{2\to 1}
 =\sum_{x_2} P(x_2, x_1)P(\rvx_6=1|x_2)=
-P(\rvx_6=1, x_1)$
+P(x_1,\rvx_6=1)$
 
 
 \end{enumerate}
 
 \beq
 P(x_1|\rvx_6=1)=
-\frac{P(\rvx_6=1, x_1)}
+\frac{P(x_1, \rvx_6=1)}
 {\sum_{x_1} numerator}
 \eeq
 \hrule
 Calculate $P(x_2|\rvx_4=1)$ for $\calm$.
 
-Forward pass
+First pass
 for $P(x_2|\rvx_4=1)$ (see Fig.\ref{fig-fp-prob-x2-if-x4}).
-It goes from leaves to evidence:
+It goes from leaves to root of tree:
 
 
 \begin{figure}[h!]
 $$\xymatrix{
-K_5\ar[r]
-&K_4
+K_5
+&K_4\ar[l]
 \ar@{-->}@/^2pc/[rr]
 &K_3\ar[l]
 &K_2\ar[l]
 &K_1\ar[l]
 }$$
-\caption{Forward pass steps  for $P(x_2|\rvx_4=1)$.
+\caption{First pass steps  for $P(x_2|\rvx_4=1)$.
 Dashed arrow portrays $P(x_2|\rvx_4=1)$.}
 \label{fig-fp-prob-x2-if-x4}
 \end{figure}
@@ -1135,60 +1141,63 @@ $m_{1\to 2}(x_2)= \sum_{x_1}\phi_1
 \sum_{x_3}\phi_3 m_{2\to 3}=
 \sum_{x_3}P(x_4|x_3)P(x_3)= P(x_4)$
 
+\item
+$m_{4\to 5}(x_5)=
+\sum_{x_4}\phi_4 m_{3\to 4}
+\delta_{x_4}^1=
+\sum_{x_4}P(x_5|x_4)P(x_4)
+\delta_{x_4}^1= P(x_5, \rvx_4=1)$
+
+
+\end{enumerate}
+
+Second pass for $P(x_2|\rvx_4=1)$ (see Fig.\ref{fig-2p-prob-x2-if-x4}).
+It goes from root back to leaves of tree. 
+
+\begin{figure}[h!]
+$$\xymatrix{
+K_5\ar[r]
+&K_4\ar[r]
+\ar@{-->}@/^2pc/[rr]
+&K_3\ar[r]
+&K_2\ar[r]
+&K_1
+}$$
+\caption{Second pass steps  for $P(x_2|\rvx_4=1)$.
+Dashed arrow portrays $P(x_2|\rvx_4=1)$.}
+\label{fig-2p-prob-x2-if-x4}
+\end{figure}
+
+\begin{enumerate}
 \item $m_{5\to 4}(x_5)=
 \sum_{x_6} \phi_5
 \underbrace{m_{\eset\to 5}}_{1}=
 \sum_{x_6} P(x_6|x_5)=1$
 
-\end{enumerate}
-
-Backward pass for $P(x_2|\rvx_4=1)$ (see Fig.\ref{fig-backp-prob-x2-if-x4}).
-It goes from evidence back to 
-hypothesis. We define first step of the backward pass as the  one with the delta function for the evidence.
-
-\begin{figure}[h!]
-$$\xymatrix{
-K_5
-&K_4\ar[r]
-\ar@{-->}@/^2pc/[rr]
-&K_3\ar[r]
-&K_2
-&K_1\ar[l]
-}$$
-\caption{Backward pass steps  for $P(x_2|\rvx_4=1)$.
-Dashed arrow portrays $P(x_2|\rvx_4=1)$.}
-\label{fig-backp-prob-x2-if-x4}
-\end{figure}
-
-\begin{enumerate}
 \item
-$m_{4\to 3}(x_4)= \sum_{x_5}\phi_4 m_{5\to 4}\delta_{x_4}^1
+$m_{4\to 3}(x_4, \rvx_4=1)= \sum_{x_5}\phi_4 m_{5\to 4}\delta_{x_4}^1
 =\sum_{x_5} P(x_5|x_4)\delta_{x_4}^1
 =
 \delta_{x_4}^1$
 
 \item
-$m_{3\to 2}(x_3)=
+$m_{3\to 2}(x_3, \rvx_4=1)=
 \sum_{x_4} \phi_3 m_{4\to 3}=
 \sum_{x_4}P(x_4|x_3)
 \delta_{x_4}^1=
 P(\rvx_4=1|x_3)$
 
-\item
-$m_{1\to 2}(x_2)=
-\sum_{x_1}\phi_4=
-\sum_{x_1}P(x_1, x_2)=P(x_2)$
 
 \item
-$\phi(\rvx_4=1, x_2)=
+$m_{2\to 1}(x_2, \rvx_4=1)=
 \sum_{x_3}
-\phi_2 m_{3\to 2}m_{1\to 2}=\sum_{x_3} P(x_3|x_2)P(\rvx_4=1|x_3)P(x_2)$
+\phi_2 m_{3\to 2}=\sum_{x_3} P(x_3|x_2)P(\rvx_4=1|x_3)$
 
 \end{enumerate}
 
 \beq
 P(x_2|\rvx_4=1)=
-\frac{\phi(\rvx_4=1, x_2)}
+\frac{m_{2\to 1}(x_2, \rvx_4=1)}
 {\sum_{x_2} numerator}
 \eeq
 
@@ -1209,7 +1218,7 @@ cluster $C_i$ and $C_j$
 
 $[C,\$]=$ set containing $C$ and
 clusters 
-that precede cluster $C$
+that follow cluster $C$
 
 $\cup[C,\$]=\cup_{C'\in [C,  \$]}C'=$ set containing all
 the bnet nodes 
@@ -1221,8 +1230,7 @@ indices of clusters in $[C_i, \$]$.
 $x_A=$ instantiation of 
 nodes in any set of bnet nodes $A$. 
 
-$fam(C)=$ clusters that are in the family of cluster $C$, including $C$ itself. Also called inclusive neighbors
-of $C$.
+$nb(C)=$ clusters that are neighbors of cluster $C$, not including $C$ itself. 
 
 Recursive definition
 of message passing:
@@ -1237,29 +1245,42 @@ m_{i\to j}(x_{S_{ij}})=
 }
 \eeq
 
-\beqa
-m_{i\to j}(x_{S_{ij}})&=&
+\begin{align}
+m_{i\to j}(x_{S_{ij}})&=
 \sum_{x_{C_i-S_{ij}}}
 \phi_i(x_{C_i})
-\prod_{k\in ind(fam(C_i)-C_j)}
+\prod_{k\in ind(nb(C_i)-C_j)}
 m_{k\to i}(x_{S_{ki}})
 \\
-&=&
+&=
 \bcen
 \xymatrix{
-&&m_{1\to i}(S_{1i})
+&&m_{k\to i}(S_{ki})
 \ar[dl]
 \\
 \sum_{x_{C_i-S_{ij}}}
 &\ar[l]|j
 \phi_i(x_{C_i})
-\ar[lu]\ar[ld]
-&m_{2\to i}(S_{2i})
+&m_{k'\to i}(S_{k'i})
 \ar[l]
 \\
-&&m_{3\to i}(S_{3i})
+&&m_{k''\to i}(S_{k''i})
 \ar[ul]
 }
 \ecen
-\eeqa
+\quad
+(k, k', k''\neq i, j)
+\end{align}
+Fig.\ref{fig-12-passes}
+explains how the 
+second pass may 
+use messages evaluated on the first pass.
 
+\begin{figure}[h!]
+\centering
+\includegraphics[width=2.7in]
+{junc-tree/first-second-passes.png}
+\caption{First and second passes through a JT. Note that the second pass uses messages that were calculated in the first pass. For example, to calculate $m_{1\to 3}$(red), one needs both $m_{0\to 1}$ (red)
+and $m_{4\to 1}$ (green).}
+\label{fig-12-passes}
+\end{figure}
