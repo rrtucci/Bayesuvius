@@ -720,6 +720,13 @@ X_{b,c}\cdot \theta
 \hrule
 $\lam$ and $\theta$ expressed in terms of conditional probabilities
 
+Let 
+
+\beq
+X_a = (1, a)^T,\quad
+\theta = (\theta_\rvb, \theta_{\rva\rvb})^T
+\eeq
+
 Define $LL_{d|b,c}$ (log-likelihood) by
 \beq
 LL_{d|b,c}=
@@ -917,7 +924,7 @@ f(a,b,c)= \sum_{i=0}^1 \sum_{j=0}^1
 \eeq
 
 To calculate averages such as $\av{\rva^i \rvb^j \rvc^k}$, we can use {\bf global (i.e., independent of $a,b,c$) partition functions }
-with \qt{sources} $\calj_\rva, \calj_\rvb, \calj_\rvc$
+with \qt{sources} $J_\rva, J_\rvb, J_\rvc$
 as follows.
 Suppose 
 
@@ -934,17 +941,17 @@ Define
 \beq
 Z  = \sum_{a,b,c}
 \phi_{\rva,\rvb,\rvc}(a,b,c)
-\exp(a \calj_\rva + b \calj_\rvb + c \calj_\rvc)
+\exp(a J_\rva + b J_\rvb + c J_\rvc)
 \eeq
 Then
 
 \beq
 \av{\rva^i \rvb^j \rvc^k}
 =
-[\partial_{\calj_\rva}^i
-\partial_{\calj_\rvb}^j
-\partial_{\calj_\rvc}^k
-\ln Z]_{\calj_\rva=\calj_\rvb=\calj_\rvc=0}
+[\partial_{J_\rva}^i
+\partial_{J_\rvb}^j
+\partial_{J_\rvc}^k
+\ln Z]_{J_\rva=J_\rvb=J_\rvc=0}
 \eeq
 
 {Global partition functions} $Z_0$ and $Z$
@@ -972,15 +979,15 @@ Define
 \beq
 Z(b,c)  = \sum_{a}
 \phi_{\rva|\rvb,\rvc}(a|b,c)
-\exp(a \calj_\rva)
+\exp(a J_\rva)
 \eeq
 Then
 
 \beq
 E_{\rva|b,c}[\rva^i]
 =
-[\partial_{\calj_\rva}^i
-\ln Z]_{\calj_\rva=0}
+[\partial_{J_\rva}^i
+\ln Z]_{J_\rva=0}
 \eeq
 
 Note that use of partition functions,
@@ -1107,9 +1114,7 @@ where $B=pa(A)$ and $C=pa(ch(A)-\rva)$
 \begin{claim}
 
 \beq
-\metric_{\theta_\rva\theta_\rva}
-=
-Sm(-\theta_\rva)Sm^C(-\theta_\rva)
+(ds)^2 = VSm(-\theta_\rva)(d\theta_\rva)^2
 \eeq
 
 \end{claim}
@@ -1145,9 +1150,53 @@ a -(1-Sm(-\theta_\rva))
 E_{\rva}\left[\partial_{\theta_\rva}^2LL_a\right]=
 Sm(-\theta_\rva)Sm^C(-\theta_\rva)
 \eeq
+
+\beq
+(ds)^2 = VSm(-\theta_\rva)(d\theta_\rva)^2
+\eeq
+
 \qed
 
-\item{\bf vertex $b$:}
+\item{\bf vertex $\rvb$:}
+
+\begin{claim}
+If 
+
+\beq
+X_a = (1, a)^T,\quad
+\theta = (\theta_\rvb, \theta_{\rva\rvb})^T
+\eeq
+and
+
+\beq
+V_a = VS(-X_a\cdot \theta)=
+VSm(-\lam_{1|a}),
+\quad w_a = \prob{\rva}{a}V_a
+\eeq
+then
+
+\beq
+(ds)^2 = (d\theta)^T
+\left(
+\sum_a w_a X^a X_a^T
+\right) d\theta
+\eeq
+
+%\MM d\theta=
+%\begin{pmatrix}
+%\prob{\rva}{0}
+%V_0 +
+%\prob{\rva}{1}V_1
+%&
+%\prob{\rva}{1}V_1 
+%\\
+%\prob{\rva}{1}V_1 
+%& \prob{\rva}{1}V_1 
+%\end{pmatrix}
+%\eeq
+
+\end{claim}
+\proof
 
 %\beq
 %\ln P(a,b)=
@@ -1179,6 +1228,8 @@ Sm(-\theta_\rva)Sm^C(-\theta_\rva)
 
 Let 
 
+
+
 \beq
 LL_{b|a}= \ln P(b|a, \theta_\rvb, \theta_{\rva\rvb})
 =b X_a\cdot \theta -\ln Z_\rvb(a)
@@ -1203,9 +1254,7 @@ b -(1-Sm(-X_a\cdot \theta))
 \eeq
 where
 
-\beq
-VSm(x) = Sm(x)(1-Sm(x))= Sm(x)Sm^C(x)
-\eeq
+
 
 \beqa
 \partial_{\theta_{\rva\rvb}}LL_{b|a}
@@ -1241,14 +1290,9 @@ VSm(-X_a\cdot \theta)}
 Let
 
 \beq
-\left\{
-\begin{array}{l}
-V_0 = VSm(-X_0\cdot \theta)=VSm(-\lam_{1|0}),
-\\
-V_1 = VSm(-X_1\cdot \theta)=
-VSm(-\lam_{1|1})
-\end{array}
-\right.
+V_a = VS(-X_a\cdot \theta)=
+VSm(-\lam_{1|a}),
+\quad w_a = \prob{\rva}{a}V_a
 \eeq
 
 
@@ -1280,16 +1324,36 @@ LL_{b|a}
 \beq
 \metric_{\theta,\theta}=
 \begin{pmatrix}
-\prob{\rva}{0}
-V_0 +
-\prob{\rva}{1}V_1
+w_0 +
+w_1
 &
-\prob{\rva}{1}V_1 
+w_1
 \\
-\prob{\rva}{1}V_1 
-& \prob{\rva}{1}V_1 
+w_1
+& w_1 
 \end{pmatrix}
+=
+\sum_a w_a
+\begin{pmatrix}
+1\\a
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&a
+\end{pmatrix}
+\\
+\mathstrut
+\end{matrix}
 \eeq
+
+\beq
+(ds)^2 = (d\theta)^T
+\left(\sum_a w_a X_a X_a^T
+\right)d\theta
+\eeq
+
+
+\qed
 
 \begin{claim}
 Let
@@ -1307,13 +1371,7 @@ Then
 \beq
 \sum_{a=0}^1 w_a
 X_a X_a^T = 
-\MM^T W \MM = 
-\sum_{a=0}^1w_a
-\begin{pmatrix}
-1 & a
-\\
-a & a
-\end{pmatrix}
+\MM^T W \MM 
 \eeq
 
 \end{claim}
@@ -1321,6 +1379,15 @@ a & a
 \beqa
 \sum_{a=0}^1 w_a
 X_a X_a^T&=&
+= 
+\sum_{a=0}^1w_a
+\begin{pmatrix}
+1 & a
+\\
+a & a
+\end{pmatrix}
+\\
+&=&
 w_0
 \begin{pmatrix}
 1\\0
@@ -1366,43 +1433,19 @@ w_0&0
 \MM^T W \MM
 \eeqa
 
-\beq
-\sum_{a=0}^1
-w_a X_a^T X_a
-=
-\sum_{a=0}^1
-w_a
-\begin{pmatrix}
-1& a
-\\
-a &a^2
-\end{pmatrix}
-=
-\sum_{a=0}^1
-w_a
-\begin{pmatrix}
-1& a
-\\
-a &a
-\end{pmatrix}
-\eeq
 \qed
 
 
-
-\beq
-w_0 = \prob{\rva}{0}
-V_0
-,\quad
-w_1=\prob{\rva}{1}
-V_1
-\eeq
 
 \beq
 d\lam = \MM d\theta
 \eeq
 
 \beq (ds)^2 =
+(d\theta)^T
+\left(
+\sum_a w_a X_a X_a^T
+\right)d\theta=
 d\theta^T  
 \MM^T W \MM d\theta=
 d\lam^T W d\lam
@@ -1416,6 +1459,36 @@ w_0 (d\lam_0)^2
 
 \item
 \hrule{\bf vertex $\rvd$:}
+
+\begin{claim}
+If 
+
+\beq
+X_{b,c} = (1, b, c,bc)^T,\quad
+\theta = (\theta_\rvd, \theta_{\rvd\rvb},
+\theta_{\rvd\rvc},
+\theta_{\rvd\rvb\rvc}
+)^T
+\eeq
+and
+
+
+\beq
+V_{b,c}= VSm(-X_{b,c}\cdot \theta)= VSm(-\lam_{1|b,c}),
+\quad w_{b,c}= \prob{\rvd|\rvb,\rvc}{1|b,c}
+V_{b,c}
+\eeq
+then
+
+\beq
+(ds)^2 = (d\theta)^T
+\left(
+\sum_{b,c} w_{b,c} X_{b,c} X_{b,c}^T
+\right) d\theta
+\eeq
+
+\end{claim}
+\proof
 
 \beq
 LL_{d|b,c}=\ln P(d|b,c, \theta)=  -\ln Z_\rvd(b,c) + d X_{b,c}\cdot \theta
@@ -1479,45 +1552,15 @@ LL_{d|b,c}=
 \eeq
 
 \beq
-\left\{
-\begin{array}{l}
-V_{0,0} = 
-VSm(-X_{0,0}\cdot \theta)
-=VSm(-\lam_{1|0,0}),
-\\
-V_{1,0} = VSm(-X_{1,0}\cdot \theta)=
-VSm(-\lam_{1|1,0})
-\\
-V_{0,1} = VSm(-X_{0,1}\cdot \theta)=
-VSm(-\lam_{1|0,1})
-\\
-V_{1,1} = VSm(-X_{1,1}\cdot \theta)=
-VSm(-\lam_{1|1,1})
-\end{array}
-\right.
+V_{b,c}= VSm(-X_{b,c}\cdot \theta)= VSm(-\lam_{1|b,c}),
+\quad w_{b,c}= \prob{\rvd|\rvb,\rvc}{1|b,c}
+V_{b,c}
 \eeq
 
-
-\begin{claim}
-Let
-
 \beq
-X_a = (1, a)^T,\quad
-W=diag(w_{0,0}, w_{1,0}, w_{0,1}, w_{1,1}),\quad
-\MM= \begin{pmatrix}
-1&0
-\\
-1&1
-\end{pmatrix}
-\eeq
-Then
-\beq
-\sum_{b=0}^1
-\sum_{c=0}^1 w_{b,c}
-X_{b,c} X_{b,c}^T = 
-(\MM \otimes \MM)^T W (\MM\otimes \MM) =
-\sum_{b=0}^1
-\sum_{c=0}^1 w_{b,c} 
+\metric_{\theta,\theta}
+=
+\sum_{b,c} w_{b,c}
 \begin{pmatrix}
 1\\b\\c\\bc
 \end{pmatrix}
@@ -1534,14 +1577,64 @@ X_{b,c} X_{b,c}^T =
 \end{matrix}
 \eeq
 
+\beq
+(ds)^2 = (d\theta)^T
+\left(\sum_{b,c} w_{b,c} X_{b,c} X_{b,c}^T
+\right)d\theta
+\eeq
+
+
+\qed
+
+
+
+\begin{claim}
+Let
+
+\beq
+X_{b,c} = (1, b, c,bc)^T,\quad
+W=diag(w_{0,0}, w_{1,0}, w_{0,1}, w_{1,1}),\quad
+\MM= \begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\eeq
+Then
+\beq
+\sum_{b=0}^1
+\sum_{c=0}^1 w_{b,c}
+X_{b,c} X_{b,c}^T = 
+(\MM \otimes \MM)^T W (\MM\otimes \MM)
+\eeq
+
 \end{claim}
 
 \proof
 
 \beqa
 \sum_{b=0}^1
-\sum_{c=0}^1 w_{b,c}
-X_{b,c} X_{b,c}^T &=&
+\sum_{c=0}^1 &w_{b,c}&
+X_{b,c} X_{b,c}^T 
+=
+\sum_{b=0}^1
+\sum_{c=0}^1 w_{b,c} 
+\begin{pmatrix}
+1\\b\\c\\bc
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&b&c&bc
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\\
+&=&
 w_{0,0}
 \begin{pmatrix}
 1\\0\\0\\0
@@ -1614,9 +1707,6 @@ w_{1,1}
 \eeqa
 \qed
 
-\beq
-w_{b,c} = \prob{\rvd|\rvb,\rvc}{1|b,c} V_{b,c}
-\eeq
 
 \beq
 \MM_2 = \MM\otimes \MM
