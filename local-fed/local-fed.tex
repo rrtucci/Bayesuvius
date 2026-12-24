@@ -1,0 +1,3237 @@
+\chapter{Local FED
+ factorization}
+\label{ch-local-fed}
+
+FED= Family of Exponential
+Distributions
+\hrule
+Preliminary notation
+
+The $\lodds(\;)$ (log-odds) and $Sm(\;)$ (sigmoid)
+functions are discussed in Section \ref{sec-smoid}.
+
+
+\beq
+VSm(x) = Sm(x)(1-Sm(x))= Sm(x)Sm^C(x)
+\eeq
+
+
+Note that if $a\in \bool$,  then
+\beq
+\delta_1^a=a
+\quad \text{ and }\quad
+\delta_0^a = a^C=1-a
+\eeq
+Note that if
+
+\beq
+\MM=
+\begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\eeq
+then
+
+ \beq
+\MM^{-1}=
+\begin{pmatrix}
+1&0
+\\
+-1&1
+\end{pmatrix}
+\eeq
+
+
+\beq
+(\MM \otimes \MM)^{-1}=
+\MM^{-1} \otimes \MM^{-1}
+\eeq
+
+\beq
+(\MM \otimes \MM\otimes\MM)^{-1}=
+\MM^{-1} \otimes \MM^{-1}\otimes\MM^{-1}
+\eeq
+
+
+\subsection{Local partition functions (binary nodes)}
+The idea behind local FED
+factorization is to first factor the joint probability
+into TPM (transition probability matrices) $P(x_i|x_{pa(\rvx_i)})$ in the same way it is done for bnet factorization, and then go one step further and use a \qt{local} (i.e., for each node) FED of each TPM.
+
+Let's see how it's done with
+our bnet example $\calb$.
+First, we write
+
+
+\beq
+P(x^6)=
+\prod_{i=1}^6
+P(x_i|x_{pa(\rvx_i)})
+\eeq
+Next we show how to parametrize with a FED each TPM.
+The procedure
+is analogous
+for all vertices with a fixed number of parents. Hence, we will only consider 3 out of the 6 vertices of $\calb$:
+\begin{itemize}
+\item $\rva$ (with no parents)
+\item $\rvb$ (with one parent)
+
+\item $\rvd$ (with two parents)
+\end{itemize}
+
+%Let $ F_i=fam(\rvx_i)$
+%
+%\beq
+%P(x_i|x_{pa(\rvx_i)})
+%=
+%\frac{1}
+%{Z_i}
+%\exp\left(
+%\sum_{A\in \powset(F_i)}
+%\cals_{A}(x_{F_i})
+%\theta_A
+%\right)
+%\eeq
+%where
+%
+%\beq
+%\cals_\eset(x_{F_i})=1,
+%\quad \theta_\eset = -\ln Z
+%\eeq
+%
+%\beq
+%\cals_A(x_{F_i})=
+%\prod_{j\in A} \delta^{x_j}_{1}=\delta^{x_A}_1
+%\eeq
+%For $B \subset F_i$,
+% let
+%$
+%1_{B} 0_{B^c}=$ element of $\bool^6$.
+%0 at $B^c$ locations and $1$ at $B$ locations
+%Then
+%\beqa
+%\ln P_{\rvx_i|\rvx_{pa(\rvx_i)}}(1_B 0_{B^c})&=&
+%\sum_{A\in \powset(F_i)}
+%\cals_{A}(x_{F_i})
+%\theta_A
+%\\
+%&=&
+%\sum_{A\in \powset(F_i)}
+%\delta_1^{x_A}\delta_1^{x_B} \delta_0^{x_{B^c}}
+%\theta_A
+%\\
+%&=&
+%\sum_{A\in \powset(F_i)}
+%\indi(A\subset B)\theta_A
+%\eeqa
+%
+%\beq
+%\ell_B =
+%\ln P_{\rvx_i|\rvx_{pa(\rvx_i)}}(1_B 0_{B^c}),\quad
+%(M_{F_i})_{B,A}= \indi(A\subset B)
+%\eeq
+%
+%\beq
+%\ell = M_{F_i}\theta
+%\eeq
+%
+%\beq
+%\ell_\eset=-\ln Z,\quad
+%(M_{F_i})_{\eset,\eset}=\cals_\eset(x_{F_i})=1,
+%\quad \theta_\eset = -\ln Z
+%\eeq
+
+%\hrule
+%For one node families $F_i =\{\rvx\}$,
+%\beq
+%M_{F_i} =\MM
+%\eeq
+%Rows labelled $\powset(F_i)=(\eset, \rvx)$
+%
+%For two node families $F_i=\rvx\rvy$,
+%\beq
+%M_{F_i} =\MM\otimes \MM
+%\eeq
+%Rows labeled $\powset(F_i)=(\eset, \rvx, \rvy,\rvx\rvy)$
+%
+%
+%For three node families $F_i=\rvx\rvy\rvz$,
+%\beq
+%M_{F_i} =\MM
+%\otimes \MM
+%\otimes \MM
+%\eeq
+%Rows labeled $\powset(F_i)=(\eset, \rvx, \rvy, \rvz, \rvx\rvy, \rvy\rvz, \rvx\rvz, \rvx\rvy\rvz)$
+
+Note that in what follows, the FED parametrization that
+we will present below
+already incorporates the normalization constraint
+
+\beq
+\sum_{x_i}P(x_i|x_{pa{\rvx_i}})=1
+\eeq
+So there is no need to constrain the manifold to a
+submanifold.
+Since we are assuming
+all nodes are binary (i.e., have 2 states),
+the total number of dofs (degrees of freedom) of our manifold
+can be counted by assuming
+
+\begin{itemize}
+\item 1 dof for vertices with no parents
+\item 2  dofs for vertices with one parent
+\item 4 dofs for vertices
+with 2 parents
+\end{itemize}
+Hence, if $\cald$ denotes
+the number of dofs,
+
+\beq
+\cald(\calb)=
+\underbrace{\cald(\rva)}_{1}
++\underbrace{\cald(\rvb)}_{2}
++\underbrace{\cald(\rvc)}_{2}
++\underbrace{\cald(\rvd)}_{4}
++\underbrace{\cald(\rve)}_{2}
++\underbrace{\cald(\rvf)}_{4}
+=15
+\eeq
+Each  $\theta$ parameter
+that we will define below
+will represent 1 and only 1 dof, except for $\theta_\eset$.
+
+
+
+
+\begin{enumerate}
+
+\item{\bf vertex  $\rva$:}
+
+%\beq
+%\ln P_\rva(1_B 0_{B^c})=
+%\sum_{A}\indi(A\subset B) \theta_A
+%\eeq
+%
+%\beq
+%\begin{array}{ll}
+%B=\eset:&
+%\ln P_\rva(0)= \theta_\eset
+%\\
+%B=\rva:&
+%\ln P_{\rva}(1)=\theta_\eset +
+%\theta_{\rva}
+%\end{array}
+%\eeq
+%
+%\beq
+%\begin{pmatrix}
+%\ln\prob{\rva}{0}
+%\\
+%\ln\prob{\rva}{1}
+%\end{pmatrix}
+%=
+%\underbrace{\begin{pmatrix}
+%1&0
+%\\
+%1&1
+%\end{pmatrix}}_{\MM}
+%\begin{pmatrix}
+%\prtheta{\rva}{0}
+%\\
+%\prtheta{\rva}{1}
+%\end{pmatrix}
+%\eeq
+%
+%\beq
+%\prtheta{\rva}{0}=\ln \prob{\rva}{0}
+%,\quad
+%\boxed{\prtheta{\rva}{1}= \ln \frac{\prob{\rva}{1}}
+%{\prob{\rva}{0}}}
+%\eeq
+
+
+
+
+
+
+
+
+
+%Boxed $\theta$ parameters
+%are  chosen as
+%dofs. Non-boxed items are not considered  free parameters; they can be solved for from normalization conditions.$\prob{\rva}
+%{0}$
+%is the  probability of the
+%{\bf reference state} $\rva=0$.
+%\hrule
+
+\hrule
+Local partition function $Z_\rva$
+
+\beqa
+\ln \prob{\rva}{a}
+&=&
+\underbrace{(1)}_{\cals_\eset}
+\underbrace{\prtheta{\rva}{0}}
+_{-\ln Z_\rva} +
+\underbrace{a}
+_{\cals_\rva}
+\prtheta{\rva}{1}
+\\
+&=&
+\theta_\eset + a \theta_\rva
+\eeqa
+
+\beq
+P(a|\theta_\rva)=
+\frac{1}{Z_\rva}e^{a\theta_\rva}=
+1-Sm(-a\theta_\rva)
+\eeq
+
+\beq
+Z_\rva = 1 + e^{\theta\rva}=
+\frac{1}{\prob{\rva}{0}}
+\eeq
+
+\hrule
+$\lam$ and $\theta$ expressed in terms of conditional probabilities
+
+Define $LL_{a}$ (log-likelihood) by
+\beq
+LL_a = \ln P(a|\theta_\rva)
+\eeq
+
+\beq
+LL_a = -\ln Z_\rva + a\theta_\rva
+\eeq
+Define $\lam_{a}$ (log-odds coordinate) by
+
+
+\beq
+\lam_a = LL_a + \ln Z_\rva = a \theta_\rva
+\eeq
+Hence
+
+\beq
+\lam_a = \ln P(a) -\ln P(0)
+=
+\ln \frac{P(a)}{P(\rva=0)}
+\eeq
+Specifically, for $a=1$, $\lam_{a}$ equals
+
+\beq
+\lam_1 = \lodds(\prob{\rva}{1})
+\eeq
+
+\begin{claim}
+
+\beq
+\theta_\rva = \lam_1
+\eeq
+
+\end{claim}
+\proof
+
+\beq
+\lam_1=\theta_\rva
+\eeq
+
+\qed
+
+
+\item{\bf vertex  $\rvb$:}
+
+\hrule
+Local partition function $Z_\rvb(a)$
+
+
+
+\beqa
+\ln P_{\rva, \rvb}(a,b)
+&=&
+\underbrace{(1)}_{\cals_\eset}
+\underbrace{\prtheta{\rvb|\rva}{0|0}
+}_{-\ln Z_{\rvb}} +
+\underbrace{a}_{\cals_\rva}
+\prtheta{\rvb|\rva}{0|1}
++\underbrace{b}_{\cals_\rvb}
+\prtheta{\rvb|\rva}{1|0}
++\underbrace{ab}_{\cals_{\rva\rvb}}
+\prtheta{\rvb|\rva}{1|1}
+\\
+&=&
+\theta_\eset +
+a\theta_{\rva}
++b\theta_\rvb
++ab\theta_{\rva\rvb}
+\eeqa
+
+\beqa
+\ln P_{\rvb|\rva}(b|a)
+&=&
+\underbrace{(1)}_{\cals_\eset}
+\underbrace{\prtheta{\rvb|\rva}{0|0}
+}_{-\ln Z_{\rvb}}
++\underbrace{b}_{\cals_\rvb}
+\prtheta{\rvb|\rva}{1|0}
++\underbrace{ab}_{\cals_{\rva\rvb}}
+\prtheta{\rvb|\rva}{1|1}
+\\
+&=&
+\theta_\eset
++b\theta_\rvb
++ab\theta_{\rva\rvb}
+\eeqa
+
+\beq
+P(b|a, \theta_\rvb, \theta_{\rva\rvb})
+=
+\frac{1}{Z_\rvb(a)}
+\exp\left(
+b(\theta_\rvb +a\theta_{\rva\rvb})
+\right)
+\eeq
+
+\beq
+Z_\rvb(a)= 1  + e^{\theta_\rvb + a\theta{\rva\rvb}}
+=
+\frac{1}{\prob{\rvb|\rva}{0|a}}
+\eeq
+
+%
+%\beq
+%\ln P_{\rvb|\rva}(1_B 0_{B^c})=
+%\sum_{A}\indi(A\subset B) \theta_A
+%\eeq
+%
+%\beq
+%\begin{array}{ll}
+%B=\eset:&
+%\ln P_{\rvb|\rva}(0|0)= \theta_\eset
+%\\
+%B=\rvb:&
+%\ln P_{\rvb|\rva}(1|0)=\theta_\eset +
+%\theta_{\rvb}
+%\\
+%B=\rva:&
+%\ln P_{\rvb|\rva}(0|1)=\theta_\eset +
+%\theta_{\rva}
+%\\
+%B=\rva\rvb:&
+%\ln P_{\rvb|\rva}(1|1)=\theta_\eset +
+%\theta_{\rva}
+%+\theta_\rvb
+%+\theta_{\rva\rvb}
+%\end{array}
+%\eeq
+%
+%
+%
+%
+%\beq
+%\begin{pmatrix}
+%\ln\prob{\rvb|\rva}{0|0}
+%\\
+%\ln\prob{\rvb|\rva}{1|0}
+%\\
+%\ln\prob{\rvb|\rva}{0|1}
+%\\
+%\ln\prob{\rvb|\rva}{1|1}
+%\end{pmatrix}
+%=
+%\underbrace{\begin{pmatrix}
+%1&0&0&0
+%\\
+%1&1&0&0
+%\\
+%1&0&1&0
+%\\
+%1&1&1&1
+%\end{pmatrix}}_{\MM\otimes \MM}
+%\begin{pmatrix}
+%\prtheta{\rvb|\rva}{0|0}
+%\\
+%\prtheta{\rvb|\rva}{1|0}
+%\\
+%\prtheta{\rvb|\rva}{0|1}
+%\\
+%\prtheta{\rvb|\rva}{1|1}
+%\end{pmatrix}
+%\eeq
+%
+%\beq
+%\prtheta{\rvb|\rva}{0|0}=
+%\ln\prob {\rvb|\rva}
+%{0|0}=\ln P_0
+%\eeq
+%
+%\beq
+%\prtheta{\rvb|\rva}{0|1}=
+%\ln
+%\frac{\prob{\rvb|\rva}
+%{0|1}}
+%{\prob{\rvb|\rva}
+%{0|0}}=
+%\ln
+%\frac{\prob{\rvb|\rva}
+%{0|1}}
+%{P_0}
+%\eeq
+%
+%
+%
+%\beq
+%\boxed
+%{\prtheta{\rvb|\rva}{1|a}=
+%\ln
+%\frac{\prob{\rvb|\rva}
+%{1|a}}
+%{\prob{\rvb|\rva}
+%{0|a}}=
+%\lodds(\prob{\rvb|\rva}
+%{1|a})
+%\quad
+%\text{ for $a=0,1$}}
+%\eeq
+
+
+
+
+\hrule
+$\lam$ and $\theta$ expressed in terms of conditional probabilities
+
+Let
+
+\beq
+X_a = (1, a)^T,\quad
+\theta = (\theta_\rvb, \theta_{\rva\rvb})^T
+\eeq
+
+Define $LL_{b|a}$ (log-likelihood) by
+\beq
+LL_{b|a}= \ln P( b|a, \theta_\rvb, \theta_{\rva\rvb})
+\eeq
+Hence
+
+
+\beq
+LL_{b|a}=
+-\ln(Z_\rvb(a))+
+b X_a\cdot \theta
+\eeq
+Define $\lam_{b|a}$ (log-odds coordinate) by
+
+\beq
+\lam_{b|a}=
+LL_{b|a} + \ln Z_\rvb(a)=
+bX_a\cdot\theta
+\eeq
+Hence
+
+
+
+
+\beq
+\lam_{b|a}=
+LL_{b|a} + \ln Z_\rvb(a)=
+\ln P(b|a) - \ln P(0|a)= \ln \frac{P(b|a)}{P(0|a)}
+\eeq
+Specifically, for $b=1$, $\lam_{b|a}$ equals
+
+\beq
+\lam_{1|a} = \ln \frac{
+\prob{\rvb|\rva}{1|a}
+}
+{\prob{\rvb|\rva}{0|a}
+}=
+\lodds(\prob{\rvb|\rva}{1|a})
+\eeq
+
+\begin{claim}
+\beq
+\left\{
+\begin{array}{l}
+\theta_\rvb = \lam_{1|0}
+\\
+\theta_{\rva\rvb}=
+\lam_{1|1}-\lam_{1|0}
+\end{array}
+\right.
+\eeq
+
+\end{claim}
+\proof
+
+\beq
+\left\{
+\begin{array}{l}
+\lam_{1|0}= \theta_\rvb = X_0\cdot \theta
+\\
+\lam_{1|1} = \theta_\rvb + \theta_{\rva\rvb}=X_1\cdot \theta
+\end{array}
+\right.
+\eeq
+
+\beq
+\lam =\begin{pmatrix}
+\lam_{1|0} \\ \lam_{1|1}
+\end{pmatrix},\quad
+\theta =\begin{pmatrix}
+\theta_\rvb \\ \theta_{\rva\rvb}
+\end{pmatrix}
+\eeq
+
+\beq
+\lam = \MM \theta,\quad \theta = \MM^{-1}
+\lam
+\eeq
+
+\beq
+\left\{
+\begin{array}{l}
+\theta_\rvb = \lam_{1|0}
+\\
+\theta_{\rva\rvb}=
+\lam_{1|1}-\lam_{1|0}
+\end{array}
+\right.
+\eeq
+
+\qed
+
+\item{\bf vertex  $\rvd$:}
+\hrule
+Local partition function $Z_\rvd(b,c)$
+
+\beq
+\ln \prob{\rvd|\rvb,\rvc}{d|b,c}=
+\underbrace{(1)}_{\cals_\eset}
+\underbrace{\theta_\eset}_{-\ln Z_\rvd}
++
+\underbrace{d}_{\cals_\rvd}
+\theta_\rvd
++
+\sum_{\rvx\rvy=\rvd\rvb,\rvd\rvc
+}
+\underbrace{xy}_{\cals_{\rvx\rvy}}
+\theta_{\rvx\rvy}
++
+\underbrace{dbc}_{\cals_{\rvd\rvb\rvc}}
+\theta_{\rvd\rvb\rvc}
+\eeq
+
+%\beq
+%\begin{array}{lll}
+%\cals_\eset = 1,
+%& \theta_\eset = -\ln Z_{\rvd}&
+%\\
+%\cals_\rvx =x,
+%&
+%\theta_\rvx = \prtheta{\rvd|\rvb,\rvc}{1_{\rvx}\;0_{(\rvx)^c}}
+%& \text{for $\rvx=\rvd, \rvb, \rvc$}
+%\\
+%\cals_{\rvx\rvy} =xy,
+%&
+%\theta_{\rvx\rvy} = \prtheta{\rvd|\rvb,\rvc}{1_{\rvx\rvy}\;0_{(\rvx\rvy)^c}}
+%& \text{for $\rvx=\rvd\rvb,
+%\rvd\rvc, \rvb\rvc$}
+%\\
+%\cals_{\rvd\rvb\rvc}=dbc,
+%&
+%\theta_{\rvd\rvb\rvc}=
+%\prtheta{\rvd|\rvb,\rvc}{1|1,1}&
+%\end{array}
+%\eeq
+%
+
+\beq
+\theta =
+(\theta_\rvd, \theta_{\rvd\rvb}, \theta_{\rvd\rvc}, \theta_{\rvd\rvb\rvc})^T,
+\quad
+X_{b,c} = \underbrace{X_c}
+_{\begin{pmatrix}1\\c\end{pmatrix}}
+\otimes
+\underbrace{X_b}
+_{\begin{pmatrix}1\\b\end{pmatrix}}
+=(1, b, c, bc)^T
+\eeq
+
+\beq
+P(d|b,c, \theta)
+=
+\frac{1}{Z_{\rvd|\rvb,\rvc}(b,c)}
+\exp\left(
+d X_{b,c}\cdot \theta
+\right)
+\eeq
+
+\beq
+Z_{\rvd}(b,c)=
+1+ \exp\left(
+X_{b,c}\cdot \theta
+\right)
+=
+\frac{1}{\prob{\rvd|\rvb,\rvc}{0|b, c}}
+\eeq
+%\hrule
+%
+%\beq
+%[\ln \prob{\rvd|\rvb, \rvc}{d|bc}]
+%=
+%\MM\otimes\MM\otimes\MM [\prtheta{\rvd|\rvb,\rvc}{d|b,c}]
+%\eeq
+%
+%\beq
+%\prtheta{\rvd|\rvb,\rvc}{0|0,0}=
+%\ln \prob{\rvd|\rvb,\rvc}{0|0,0}=\ln P_0
+%\eeq
+%
+%\beq
+%\prtheta{\rvd|\rvb,\rvc}{0|b,c}=
+%\ln\frac{
+%\prob{\rvd|\rvb,\rvc}{0|b,c}
+%}{
+%\prob{\rvd|\rvb,\rvc}{0|0,0}
+%}
+%=\ln \frac{\prob{\rvd|\rvb, \rvc}{0|b,c}}{P_0}
+%\quad \text{for $(b,c)=
+%(0,1), (1,0), (1,1)$}
+%\eeq
+%
+%
+%
+%\beq
+%\boxed
+%{\prtheta{\rvd|\rvb, \rvc}{1|b,c}=
+%\ln
+%\frac{\prob{\rvd|\rvb,\rvc}
+%{1|b,c}}
+%{\prob{\rvd|\rvb, \rvc}
+%{0|b,c}}=
+%\lodds(\prob{\rvd|\rvb,\rvc}
+%{1|b,c})
+%\quad
+%\text{ for $b,c=0,1$}}
+%\eeq
+
+
+
+\hrule
+$\lam$ and $\theta$ expressed in terms of conditional probabilities
+
+Let
+
+\beq
+X_a = (1, a)^T,\quad
+\theta = (\theta_\rvb, \theta_{\rva\rvb})^T
+\eeq
+
+Define $LL_{d|b,c}$ (log-likelihood) by
+\beq
+LL_{d|b,c}=
+\ln P(d|b,c,\theta)
+\eeq
+Hence
+
+\beq
+LL_{d|b,c}=
+-\ln Z_\rvd(b,c)
++d X_{b,c}\cdot \theta
+\eeq
+Define $\lam_{d|b,c}$ (log-odds coordinate) by
+
+\beq
+\lam_{d|b,c}=
+LL_{d|b,c}
++
+\ln Z_\rvd(b,c)=
+dX_{b,c}\cdot\theta
+\eeq
+Hence
+
+\beq
+\lam_{d|b,c}=
+LL_{d|b,c} +
+\ln Z_\rvd(b,c)=
+\ln P(d|b,c)-
+\ln P(0|b,c)=
+\ln \frac{P(d|b,c)}
+{P(0|b,c)}
+\eeq
+Specifically, for $d=1$, $\lam_{d|b,c}$ equals
+
+\beq
+\lam_{1|b,c}=
+\ln
+\frac{
+\prob{\rvd|\rvb,\rvc}{1|b,c}
+}
+{
+\prob{\rvd|\rvb,\rvc}{0|b,c}
+}=
+\lodds(\prob{\rvd|\rvb,\rvc}{1|b,c})
+\eeq
+
+\begin{claim}
+
+\beq
+\left\{
+\begin{array}{l}
+\theta_\rvd= \lam_{1|0,0}
+\\
+\theta_{\rvb\rvd}=-\lam_{1|0,0}+\lam_{1|1,0}
+\\
+\theta_{\rvc\rvd}=
+-\lam_{1|0,0}+\lam_{1|0,1}
+\\
+\theta_{\rvb\rvc\rvd}
+=
+\lam_{1|0,0}
+-\lam_{1|1,0}
+-\lam_{1|0,0}
++\lam_{1|1,1}
+\end{array}
+\right.
+\eeq
+
+\end{claim}
+\proof
+
+\beq
+\left\{
+\begin{array}{l}
+\lam_{1|0,0}=
+\theta_\rvd=X_{0,0}\cdot \theta
+\\
+\lam_{1|1,0}=
+\theta_\rvd
++\theta_{\rvb\rvd}=X_{1,0}\cdot \theta
+\\
+\lam_{1|0,1}=
+\theta_\rvd
++\theta_{\rvc\rvd}=X_{0,1}\cdot \theta
+\\
+\lam_{1|1,1}=
+\theta_\rvd
++\theta_{\rvb\rvd}
++\theta_{\rvc\rvd}
++\theta_{\rvb\rvc\rvd}
+=X_{1,1}\cdot \theta
+\end{array}
+\right.
+\eeq
+
+\beq
+\lam=
+(\lam_{1|0,0},
+\lam_{1|1,0},
+\lam_{1|0,1},
+\lam_{1|1,1})^T
+\eeq
+
+\beq
+\lam =
+\underbrace{
+\begin{pmatrix}
+1&0&0&0
+\\
+1&1&0&0
+\\
+1&0&1&0
+\\
+1&1&1&1
+\end{pmatrix}
+}_{
+\MM\otimes \MM}
+\theta
+\eeq
+
+\beq
+\lam = (\MM\otimes\MM) \theta, \quad \theta=(\MM^{-1}\otimes\MM^{-1})\lam
+\eeq
+
+\beq
+\theta =
+\underbrace{
+\begin{pmatrix}
+1&0&0&0
+\\
+-1&1&0&0
+\\
+-1&0&1&0
+\\
+1&-1&-1&1
+\end{pmatrix}
+}_{
+\MM^{-1}\otimes \MM^{-1}}
+\lam
+\eeq
+
+\beq
+\left\{
+\begin{array}{l}
+\theta_\rvd= \lam_{1|0,0}
+\\
+\theta_{\rvb\rvd}=-\lam_{1|0,0}+\lam_{1|1,0}
+\\
+\theta_{\rvc\rvd}=
+-\lam_{1|0,0}+\lam_{1|0,1}
+\\
+\theta_{\rvb\rvc\rvd}
+=
+\lam_{1|0,0}
+-\lam_{1|1,0}
+-\lam_{1|0,0}
++\lam_{1|1,1}
+\end{array}
+\right.
+\eeq
+\qed
+
+\subsection{Local partition functions (non-binary nodes)}
+
+So far, we have assumed
+binary (i.e., with two states) nodes
+in our discussion
+of local partition functions.
+Of course, most bnets
+have at least one node that are non-binary,
+so it's important
+to generalize
+our theory
+to include
+local partition
+functions that are non-binary.
+Here is how it can be done.
+
+
+
+Let
+
+$val(\rvx) = \{1, 2, \ldots, N_\rvx\}=$
+values that $\rvx$ can assume. Note that
+$|val(\rvx)|=N_\rvx$.
+For a binary node,
+$val(\rvx)=\{1,2\}$
+
+$\men{val}(\rvx)=\{1,2,3, \ldots, N_\rvx-1\}= val(\rvx) -\{ N_\rvx\}=$
+values $\rvx$ can assume, excluding the {\bf reference state} $N_\rvx$.
+
+Define
+
+\beq
+\prob{\rvx|pa(\rvx)}{x|a}=
+\frac{\exp(\prlam{\rvx|pa(\rvx)}{x|a})}{Z_\rvx(a)}
+\eeq
+If we assume
+$\prlam{\rvx|pa(\rvx)}{N_\rvx|a}=0$,
+then
+
+\beq
+Z_\rvx(a) = \sum_{x\in val(\rvx)}
+\prlam{\rvx|pa(\rvx)}{x|a}=
+1 +
+\sum_{x\in \men{val}(\rvx)}
+\prlam{\rvx|pa(\rvx)}{x|a}
+\eeq
+Since
+$\prlam{\rvx|pa(\rvx)}{N_\rvx|a}=0$
+
+\beq
+Z_\rvx(a)=
+\frac{1}{\prob{\rvx|pa(\rvx)}{N_\rvx|a}}
+\eeq
+
+Define $LL_{x|a}$ (log-likelyhood) by
+
+\beq
+LL_{x|a}= \ln P(\rvx=x|pa(\rvx)=a)
+\eeq
+Then
+
+\beq
+LL_{x|a}=
+ \prlam{\rvx|pa(\rvx)}{x|a} - \ln Z_\rvx(a)
+\eeq
+so
+
+\beq
+\prlam{\rvx|pa(\rvx)}{x|a}=
+LL_{x|a} + \ln Z_\rvx(a)
+=
+\ln \frac{\prob{\rvx|pa(\rvx)}{x|a}}
+{\prob{\rvx|pa(\rvx)}{N_\rvx|a}}
+\eeq
+
+\subsection{Expected values}
+
+Suppose we want to evaluate the average
+of a function $f(a,b,c)$ of 3 vertices in a bnet with many more vertices than those 3.
+
+\beq
+\av{f(\rva,\rvb,\rvc)}=\sum_{a\in val(\rva)}
+\sum_{b\in val(\rvb)}
+\sum_{c\in val(\rvc)}
+f(a,b,c)P(a,b,c)
+\label{eq-uncond-exp}
+\eeq
+One can always Taylor expand $f(a,b,c)$
+and find the averages of all monomials
+of the form $\av{a^i b^j c^k}$ where $i, j, k\in \{ 0, 1, 2, \ldots\}$. Finding the averages of the monomials
+instead of $f(a,b,c)$
+is especially efficient
+when one has to find the average
+of not just a single function $f(a,b,c)$
+but rather a bunch of functions $\{f^{k}(a,b,c)\}_{k=1}^{K}$ where $K > 3$.
+
+If all
+the nodes are binary (i.e., have only 2 states)
+then we only need to find the averages
+$\av{a^i b^j c^k}$ where $i, j, k\in \bool$.
+because $a^i=a$ for $i=2,3,4, \ldots$.
+In that case, $f(a,b,c)$ can be expressed
+\ul{exactly} as
+
+\beq
+f(a,b,c)= \sum_{i=0}^1 \sum_{j=0}^1
+\sum_{k=0}^1 f_{ijk}a^i b^j c^k
+\eeq
+
+To calculate averages such as $\av{\rva^i \rvb^j \rvc^k}$, we can use {\bf global (i.e., independent of $a,b,c$) partition functions }
+with \qt{sources} $J_\rva, J_\rvb, J_\rvc$
+as follows.
+Suppose
+
+\beq
+P(a,b,c)= \frac{\phi_{\rva,\rvb,\rvc}(a,b,c)}{Z_0}
+\eeq
+where
+
+\beq
+Z_0  = \sum_{a,b,c}\phi_{\rva,\rvb,\rvc}(a,b,c)
+\eeq
+Define
+
+\beq
+Z  = \sum_{a,b,c}
+\phi_{\rva,\rvb,\rvc}(a,b,c)
+\exp(a J_\rva + b J_\rvb + c J_\rvc)
+\eeq
+Then
+
+\beq
+\av{\rva^i \rvb^j \rvc^k}
+=
+[\partial_{J_\rva}^i
+\partial_{J_\rvb}^j
+\partial_{J_\rvc}^k
+\ln Z]_{J_\rva=J_\rvb=J_\rvc=0}
+\eeq
+
+{Global partition functions} $Z_0$ and $Z$
+assume a single FED for $P(a,b,c)$.
+
+Global partition functions are not  available in our
+local FED
+parametrization of $P(a,b,c)$. In that case we have a different {\bf local partition function} $Z_{\rvx_i}(x_{pa(\rvx_i)})$
+for each node $\rvx_i$.
+Local partition functions can
+only be used to find conditional
+expected values.
+For example, suppose
+
+\beq
+P(a|b,c)= \frac{\phi_{\rva|\rvb,\rvc}(a,b,c)}{Z_0(b,c)}
+\eeq
+where
+
+\beq
+Z_0(b,c)  = \sum_{a}\phi_{\rva|\rvb,\rvc}(a|b,c)
+\eeq
+Define
+
+\beq
+Z(b,c)  = \sum_{a}
+\phi_{\rva|\rvb,\rvc}(a|b,c)
+\exp(a J_\rva)
+\eeq
+Then
+
+\beq
+E_{\rva|b,c}[\rva^i]
+=
+[\partial_{J_\rva}^i
+\ln Z]_{J_\rva=0}
+\eeq
+
+Note that use of partition functions,
+whether local or global,
+requires that one calculate the parameters
+$\theta$ in terms of the
+node transition probabilities
+matrices (TPM)
+$P(x_i|x_{ps(\rvx_i)})$.
+That's because the TPMs
+contain the
+data that we are given
+initially for any bnet calculation.
+
+If one wants to calculate
+unconditional expected values for a bnet,
+it's easier to use
+Eq.(\ref{eq-uncond-exp})
+directly and, thus,  to
+forgo altogether the
+local partition functions
+and the onerous task of
+calculating the $\theta$
+parameters in terms of the TPM.
+Suppose we want to calculate
+$P(a,b,c)$ in order to average over it some function $f(a,b,c)$. Let $A =\rva\rvb\rvc$. Then
+
+\beq
+P(A)=\sum_{x_{A^c}}
+\prod_{i\in V}P(x_i | x_{pa(\rvx_i)})
+\eeq
+Actually, one does not
+need to multiply
+$P(x_i | x_{pa(\rvx_i)})$
+for all vertices $i\in V$
+of the bnet.
+One need  only include the nodes
+which are in the Markov Blanket (MB)
+of the nodes $\rva,\rvb,\rvc$. If the bnet
+has a huge number of vertices, this
+reduces considerably the number of sums one must perform, from a sum over every node
+to a sum over a single Markov Blanket.\footnote{Markov Blankets are discussed in Chapter \ref{ch-mblanket}}
+
+Example. Consider the bnet
+
+
+\beq
+\xymatrix{
+\rvz_2\ar[d]
+&\rvz_3\ar[l]
+\\
+\rvz_1
+&\rva\ar[l]
+&\rvx_1\ar[l]
+&\rvx_2\ar[l]
+}
+\eeq
+
+Note that
+
+\beqa
+\av{f(\rva)}&=&
+\bcen
+\xymatrix{
+\color{red}\sum z_2\ar[d]
+&\sum P z_3\ar[l]
+\\
+\color{red}\sum z_1
+&\color{red}\sum f(a) a\ar[l]
+&\color{red}\sum x_1\ar[l]
+&\sum P x_2\ar[l]
+}
+\ecen
+\\
+&=&
+\bcen
+\xymatrix{
+\color{red}\sum P z_2\ar[d]
+&
+\\
+\color{red}\sum z_1
+&\color{red}\sum f(a) a\ar[l]
+&\color{red}\sum P x_1\ar[l]
+&
+}
+\ecen
+\label{eq-bnet-inst-mb}
+\eeqa
+$MB(\rva)$ in this example is:
+$\{\rvz_2, \rvz_1,\rvx_1\}$
+(parents of $\rva$, children of $\rva$, and parents, except $\rva$, of children of $\rva$).
+$MB(\rva)\cup \rva$  are precisely the nodes that we
+find, due to the structure
+of the bnet, convenient (not necessary) to keep,
+when evaluating $\av{f(\rva)}$.
+Nodes $\rvx_3$ and $\rvx_2$,
+when summed over,
+disappear from  the bnet instantiation
+Eq.(\ref{eq-bnet-inst-mb}).
+
+More generally, if $A=\rva\rvb\rvc$
+
+\beq
+\av{f(\rva, \rvb,\rvc)} =
+\sum_{a,b,c}
+f(a,b,c)P(a,b,c)
+\eeq
+where
+\beq
+P(a,b,c)=\sum_{x_{MB(A)}}\sum_{x_{B}}
+\sum_{x_{C}}
+\left(\prod_{\rvx\in A \cup MB(A)}P(x|x_{pa(\rvx)})\right)P(x_{B})
+P(x_{C})
+\eeq
+where $B=pa(A)$ and $C=pa(ch(A)-\rva)$
+
+
+\end{enumerate}
+
+
+\subsection{Fisher metric (binary nodes)}
+\begin{enumerate}
+\item{\bf vertex $\rva$:}
+\begin{claim}
+
+\beq
+(ds)^2 = VSm(-\theta_\rva)(d\theta_\rva)^2
+\eeq
+
+\end{claim}
+\proof
+
+Let
+
+\beq
+LL_a = \ln P(a|\theta_\rva)
+\eeq
+
+\beq
+LL_a = a\theta_\rva -\ln Z_\rva
+\eeq
+
+\beq
+\partial_{\theta_\rva}LL_a=
+a -\frac{1}{Z_\rva}e^{\theta_\rva}
+=
+a - P(1|\theta_\rva)=
+a -(1-Sm(-\theta_\rva))
+\eeq
+
+\beq
+\partial_{\theta_\rva}^2LL_a=
+-Sm(-\theta_\rva)(1-Sm(-\theta_\rva))
+=
+-Sm(-\theta_\rva)Sm^C(-\theta_\rva)
+\eeq
+
+\beq
+\metric_{\theta_\rva\theta_\rva}=-
+E_{\rva}\left[\partial_{\theta_\rva}^2LL_a\right]=
+Sm(-\theta_\rva)Sm^C(-\theta_\rva)
+\eeq
+
+\beq
+(ds)^2 = VSm(-\theta_\rva)(d\theta_\rva)^2
+\eeq
+
+\qed
+
+\item{\bf vertex $\rvb$:}
+
+\begin{claim}
+If
+
+\beq
+X_a = (1, a)^T,\quad
+\theta = (\theta_\rvb, \theta_{\rva\rvb})^T
+\eeq
+and
+
+\beq
+V_a = VS(-X_a\cdot \theta)=
+VSm(-\lam_{1|a}),
+\quad w_a = \prob{\rva}{a}V_a
+\eeq
+then
+
+\beq
+(ds)^2 = (d\theta)^T
+\left(
+\sum_a w_a X^a X_a^T
+\right) d\theta
+\eeq
+
+%\MM d\theta=
+%\begin{pmatrix}
+%\prob{\rva}{0}
+%V_0 +
+%\prob{\rva}{1}V_1
+%&
+%\prob{\rva}{1}V_1
+%\\
+%\prob{\rva}{1}V_1
+%& \prob{\rva}{1}V_1
+%\end{pmatrix}
+%\eeq
+
+\end{claim}
+\proof
+
+%\beq
+%\ln P(a,b)=
+%\ln P(a) +\ln P(b|a)=
+%\left\{
+%\begin{array}{l}
+%-\ln Z_\rva  +
+%a\theta_\rva
+%\\-\ln Z_\rvb(a)
+%+ b X_a\cdot \theta
+%\end{array}
+%\right.
+%\eeq
+%
+%\beq
+%\partial_{\theta_\rva}\partial_{\theta_\rvb}\ln P(a,b)=
+%\partial_{\theta_\rva}\partial_{\theta_{\rva\rvb}}\ln P(a,b)=0
+%\eeq
+%so $\ln P(a,b)$
+%leads to a 2 block Fisher metric
+%composed of a $1\times1$ block for $\ln P(a)$
+%and a $2\times 2$ block for $\ln P(b|a)$.
+%We've  already
+%calculated the
+%$1\times 1$ block
+%when we calculated the
+%Fisher metric for the $\rva$ vertex,
+%so now let's work on the $2\times 2$ block.
+
+Let
+
+
+
+\beq
+LL_{b|a}= \ln P(b|a, \theta_\rvb, \theta_{\rva\rvb})
+=b X_a\cdot \theta -\ln Z_\rvb(a)
+\eeq
+
+
+\beqa
+\partial_{\theta_{\rvb}}LL_{b|a}
+&=&
+b -
+\frac{
+\exp(X_a\cdot \theta)
+} {Z_{\rvb}(a)}
+\\
+&=&
+b -(1-Sm(-X_a\cdot \theta))
+\eeqa
+
+\beq
+\boxed{\partial_{\theta_\rvb}^2LL_{b|a}=-Sm(-X_a\cdot \theta)Sm^C(-X_a\cdot \theta)=
+-VSm(-X_a\cdot \theta)}
+\eeq
+where
+
+
+
+\beqa
+\partial_{\theta_{\rva\rvb}}LL_{b|a}
+&=&
+ab
+-a\frac{
+\exp(X_a\cdot \theta)
+}{Z_\rvb(a)}
+\\
+&=&
+ab
+-a(1-Sm(
+-X_a\cdot \theta)
+)
+\eeqa
+
+\beq
+\boxed{\partial_{\theta_{\rva\rvb}}^2LL_{b|a}
+=
+-aVSm(-X_a\cdot \theta)}
+\eeq
+
+\beq
+\boxed{\partial_{\theta_{\rva\rvb}}
+\partial_{\theta_\rvb}
+LL_{b|a}
+=
+- \underbrace{a^2}
+_a
+VSm(-X_a\cdot \theta)}
+\eeq
+
+Let
+
+\beq
+V_a = VS(-X_a\cdot \theta)=
+VSm(-\lam_{1|a}),
+\quad w_a = \prob{\rva}{a}V_a
+\eeq
+
+
+
+\beq
+\metric_{\theta_\rvb\theta_\rvb}
+= -E[\partial_{\theta_\rvb}^2LL_{b|a}]=
+\prob{\rva}{0}
+V_0 +
+\prob{\rva}{1}V_1
+\eeq
+
+\beq
+\metric_{\theta_{\rva\rvb}\theta_{\rva\rvb}}
+=-E[
+\partial_{\theta_{\rva\rvb}}^2LL_{b|a}
+]=\prob{\rva}{1}V_1
+\eeq
+
+\beq
+\metric_{\theta_{\rva\rvb}\theta_{\rvb}}
+=-E[
+\partial_{\theta_{\rva\rvb}}
+\theta_{\rvb}
+LL_{b|a}
+]=\prob{\rva}{1}V_1
+\eeq
+
+\beq
+\metric_{\theta,\theta}=
+\begin{pmatrix}
+w_0 +
+w_1
+&
+w_1
+\\
+w_1
+& w_1
+\end{pmatrix}
+=
+\sum_a w_a
+\begin{pmatrix}
+1\\a
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&a
+\end{pmatrix}
+\\
+\mathstrut
+\end{matrix}
+\eeq
+
+\beq
+(ds)^2 = (d\theta)^T
+\left(\sum_a w_a X_a X_a^T
+\right)d\theta
+\eeq
+
+
+\qed
+
+\begin{claim}
+Let
+
+\beq
+X_a = (1, a)^T,\quad
+W=diag(w_0, w_1),\quad
+\MM= \begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\eeq
+Then
+\beq
+\sum_{a=0}^1 w_a
+X_a X_a^T =
+\MM^T W \MM
+\eeq
+
+\end{claim}
+\proof
+\beqa
+\sum_{a=0}^1 w_a
+X_a X_a^T&=&
+=
+\sum_{a=0}^1w_a
+\begin{pmatrix}
+1 & a
+\\
+a & a
+\end{pmatrix}
+\\
+&=&
+w_0
+\begin{pmatrix}
+1\\0
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&0
+\end{pmatrix}
+\\
+\mathstrut
+\end{matrix}
++
+w_1
+\begin{pmatrix}
+1\\1
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&1
+\end{pmatrix}
+\\
+\mathstrut
+\end{matrix}
+\\
+&=&
+\begin{pmatrix}
+1&1
+\\
+0&1
+\end{pmatrix}
+\begin{pmatrix}
+w_0&0
+\\
+0&w_1
+\end{pmatrix}
+\begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\\
+&=&
+\MM^T W \MM
+\eeqa
+
+\qed
+
+
+
+\beq
+d\lam = \MM d\theta
+\eeq
+
+\beq (ds)^2 =
+(d\theta)^T
+\left(
+\sum_a w_a X_a X_a^T
+\right)d\theta=
+d\theta^T
+\MM^T W \MM d\theta=
+d\lam^T W d\lam
+\eeq
+
+\beq
+(ds)^2 =
+w_0 (d\lam_0)^2
+ + w_1 (d\lam_1)
+^2\eeq
+
+\item
+\hrule{\bf vertex $\rvd$:}
+
+\begin{claim}
+If
+
+\beq
+X_{b,c} = (1, b, c,bc)^T,\quad
+\theta = (\theta_\rvd, \theta_{\rvd\rvb},
+\theta_{\rvd\rvc},
+\theta_{\rvd\rvb\rvc}
+)^T
+\eeq
+and
+
+
+\beq
+V_{b,c}= VSm(-X_{b,c}\cdot \theta)= VSm(-\lam_{1|b,c}),
+\quad w_{b,c}= \prob{\rvd|\rvb,\rvc}{1|b,c}
+V_{b,c}
+\eeq
+then
+
+\beq
+(ds)^2 = (d\theta)^T
+\left(
+\sum_{b,c} w_{b,c} X_{b,c} X_{b,c}^T
+\right) d\theta
+\eeq
+
+\end{claim}
+\proof
+
+\beq
+LL_{d|b,c}=\ln P(d|b,c, \theta)=  -\ln Z_\rvd(b,c) + d X_{b,c}\cdot \theta
+\eeq
+
+
+
+\beqa
+\partial_{\theta_\rvd}
+LL_{d|b,c}&=&
+d-\frac
+{
+\exp\left(
+X_{b,c}\cdot\theta
+\right)
+}
+{Z_\rvd(b,c)}
+\\
+&=&
+d- (1-Sm(-X_{b,c}\cdot \theta))
+\eeqa
+
+\beq
+\partial_{\theta_\rvd}^2LL_{d|b,c}=-Sm(-X_{b,c}\cdot \theta)Sm^C(-X_{b,c}\cdot \theta)=-VSm(-X_{b,c}\cdot \theta)
+\eeq
+
+\beqa
+\partial_{\theta_{\rvb\rvd}}
+LL_{d|b,c}&=&
+db-b\frac
+{
+\exp\left(
+X_{b,c}\cdot\theta
+\right)
+}
+{Z_\rvd(b,c)}
+\\
+&=&
+db- b(1-Sm(-X_{b,c}\cdot \theta))
+\eeqa
+
+\beq
+\partial_{\theta_{\rvb\rvd}}^2
+LL_{d|b,c}=
+-bVSm(
+-X_{b,c}\cdot\theta)
+\eeq
+
+\beq
+\partial_{\theta_{\rvc\rvd}}^2
+LL_{d|b,c}=
+-cVSm(
+-X_{b,c}\cdot\theta)
+\eeq
+
+\beq
+\partial_{\theta_{\rvb\rvc\rvd}}^2
+LL_{d|b,c}=
+-bcVSm(
+-X_{b,c}\cdot\theta)
+\eeq
+
+\beq
+V_{b,c}= VSm(-X_{b,c}\cdot \theta)= VSm(-\lam_{1|b,c}),
+\quad w_{b,c}= \prob{\rvd|\rvb,\rvc}{1|b,c}
+V_{b,c}
+\eeq
+
+\beq
+\metric_{\theta,\theta}
+=
+\sum_{b,c} w_{b,c}
+\begin{pmatrix}
+1\\b\\c\\bc
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&b&c&bc
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\eeq
+
+\beq
+(ds)^2 = (d\theta)^T
+\left(\sum_{b,c} w_{b,c} X_{b,c} X_{b,c}^T
+\right)d\theta
+\eeq
+
+
+\qed
+
+
+
+\begin{claim}
+Let
+
+\beq
+X_{b,c} = (1, b, c,bc)^T,\quad
+W=diag(w_{0,0}, w_{1,0}, w_{0,1}, w_{1,1}),\quad
+\MM= \begin{pmatrix}
+1&0
+\\
+1&1
+\end{pmatrix}
+\eeq
+Then
+\beq
+\sum_{b=0}^1
+\sum_{c=0}^1 w_{b,c}
+X_{b,c} X_{b,c}^T =
+(\MM \otimes \MM)^T W (\MM\otimes \MM)
+\eeq
+
+\end{claim}
+
+\proof
+
+\beqa
+\sum_{b=0}^1
+\sum_{c=0}^1 &w_{b,c}&
+X_{b,c} X_{b,c}^T
+=
+\sum_{b=0}^1
+\sum_{c=0}^1 w_{b,c}
+\begin{pmatrix}
+1\\b\\c\\bc
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1&b&c&bc
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\\
+&=&
+w_{0,0}
+\begin{pmatrix}
+1\\0\\0\\0
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1 &0&0&0
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
++
+w_{1,0}
+\begin{pmatrix}
+1\\1\\0\\0
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1 &1&0&0
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\\
+&&+
+w_{0,1}
+\begin{pmatrix}
+1\\0\\1\\0
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1 &0&1&0
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
++
+w_{1,1}
+\begin{pmatrix}
+1\\1\\1\\1
+\end{pmatrix}
+\begin{matrix}
+\begin{pmatrix}
+1 &1&1&1
+\end{pmatrix}
+\\
+\mathstrut
+\\
+\mathstrut
+\\
+\mathstrut
+\end{matrix}
+\\
+&=&
+(\MM \otimes \MM)^T W (\MM\otimes \MM)
+\eeqa
+\qed
+
+
+\beq
+\MM_2 = \MM\otimes \MM
+\eeq
+
+\beq
+d\lam = \MM_2 d\theta
+\eeq
+
+\beq (ds)^2 =
+d\theta^T
+\MM^T_2 W \MM_2 d\theta=
+d\lam^T W d\lam
+\eeq
+
+\beq
+(ds)^2 = \sum_{b,c}
+w_{b,c} (d\lam_{b,c})^2
+\eeq
+\end{enumerate}
+
+\hrule
+Full metric in Curvilinear coordinates
+
+We've shown that
+if the nodes of a bnet are binary,
+the Fisher metric
+is diagonal in the
+$\lam^i$ coordinates.
+Since the metric is diagonal,
+it can be
+analyzed
+using the language
+of curvilinear coordinates.
+\footnote{Curvilinear coordinates are discussed in Section \ref{sec-curvilinear-coords}.}
+For example, for bnet  $\calb$,
+define
+
+\beq
+\elli{i}= \sqrt{w_i}
+\eeq
+where
+
+\beqa
+w_{\rva}&=& VSm(-\lam_{\rva})
+\\
+w_{\rvb|a}&=& P(a)VSm(-\lam_{\rvb|a})
+\\
+w_{\rvc|a}&=& P(a)VSm(-\lam_{\rvc|a})
+\\
+w_{\rvd|bc}&=& P(b,c)VSm(-\lam_{\rvd|bc})
+\\
+w_{\rve|d}&=& P(d)VSm(-\lam_{\rve|d})
+\\
+w_{\rvf|ce}&=& P(b,c)VSm(-\lam_{\rvf|ce})\eeqa
+If we also define as usual
+
+\beq
+\wul{\chi^i}= \elli{i}\wul{d\lam^i}
+,\quad \vece_i = \frac{1}{\elli{i}}
+\vecpder{\lam^i}
+\eeq
+then
+
+\beq
+(ds)^2 =\sum_i
+(\elli{i}d\lam^i)^2= \sum_i (\chi^i)^2
+\eeq
+
+As we shall see in the next section,
+if some nodes of the
+bnet are not binary, its
+Fisher metric
+ceases to be diagonal (it becomes block diagonal) in the $\lam^i$ coordinates.
+
+
+\hrule
+Angular variables $\xi^i$ instead of log-odds variables $\lam^i$.
+
+This section is of minor interest and can be skipped
+without loosing the thread.
+
+The log-odds variables $\lam^i$
+can be replaced by angular
+variables $\xi^i$ as follows.
+
+Let
+\beq
+P_{1|a} = P(\rvx=1|a)
+,\quad
+P_{0|a}= P(\rvx=0|a)
+\eeq
+and
+
+\beq
+P_{b|a} = \frac{e^{b\lam_a}}
+{Z(a)}
+\eeq
+Then
+
+\beq
+Z(a) = 1+ e^{\lam_a}
+\eeq
+and
+
+\beq
+\lam_{a} = \ln \frac{P_{1|a}}{P_{0|a}}=\lodds (P_{1|0})
+\eeq
+Hence
+
+
+\beq
+\metric_{\lam_a,\lam_a} = \av{\rvx_a, \rvx_a}=
+P_{1|a}(1-P_{1|a})=
+P_{1|a}P_{0|a}
+\eeq
+so
+
+\beq
+(ds)^2=
+\sum_{\rvx\in nds(\calb)}
+\sum_{a\in val(pa(\rvx))}
+\underbrace
+{P(a)P_{1|a}P_{0|a}}
+_{w_a}
+(d\lam_{\rvx|a})^2
+\eeq
+Note that there is no sum over $x \in \men{val}(\rvx)$ because
+we are
+assuming binary nodes so $\sum_{x\in\men{val}(\rvx)}= \delta_{0}^x$.
+
+%\beq
+%x_0 = 2\sqrt{P_{0|a}} = 2\cos\frac{\xi}{2},
+%\quad x_1 = 2 \sqrt{P_{1|a}}= 2\sin \frac{\xi}{2}
+%\eeq
+%
+%\beqa
+%(ds)^2 &=&(dx_0)^2 + (dx_1)^2
+%\\
+%&=&
+%\left(
+%\cos^2\frac{\xi}{2}
+%+
+%\sin^2 \frac{\xi}{2}
+%\right)
+%(d\xi)^2
+%\\
+%&=&
+%(d\xi)^2
+%\eeqa
+
+Suppose
+\beq
+P_{0|a}= \cos^2  \frac{\xi_a}{2}
+,\quad
+P_{1|a}= \sin^2  \frac{\xi_a}{2}
+\eeq
+
+\begin{claim}
+
+\beq
+(ds)^2=
+\sum_{\rvx\in nds(\calb)}
+\sum_{a\in val(pa(\rvx))}
+P(a)
+(d\xi_{\rvx|a})^2
+\eeq
+No sum over $x\in \men{val}(\rvx)$
+because assuming binary nodes.
+\end{claim}
+\proof
+
+First note that
+\beq
+dP_{1|a} =
+\sin\frac{\xi_a}{2}
+\cos\frac{\xi_a}{2}
+d\xi_a
+=
+\frac{1}{2}\sin\xi_a d\xi_a
+\eeq
+and
+
+\beq
+\sqrt{P_{1|a} P_{0|a}}=
+\cos\frac{\xi_a}{2}
+\sin \frac{\xi_a}{2}
+=\frac{1}{2}\sin\xi_a
+\eeq
+so
+
+\beq \boxed{dP_{1|a} = \sqrt{P_{1|a}  P_{0|a}} d\xi_a}
+\label{eq-dp1a-dxi}
+\eeq
+Next note that
+
+\beq
+P_{1|a} = 1- Sm(-\lam_a)
+\eeq
+so
+
+\beq
+\frac{dP_{1|a}}{d\lam_a}
+=
+Sm(-\lam)Sm^C(-\lam)=
+ P_{1|a}  P_{0|a}
+\eeq
+Hence
+
+\beq
+\boxed{dP_{1|a}=
+P_{1|a}  P_{0|a}
+d\lam_a}
+\label{eq-dp1a-lama}
+\eeq
+Combining  Eq.(\ref{eq-dp1a-dxi})
+and
+Eq.(\ref{eq-dp1a-lama}),
+we get
+
+
+\beq
+P_{1|a}  P_{0|a}
+d\lam_a
+=
+\sqrt{P_{1|a}  P_{0|a}} d\xi_a
+\eeq
+
+
+\beq
+\sqrt{P_{1|a}  P_{0|a}}
+d\lam_a
+=d\xi_a
+\eeq
+
+\beq
+{P_{1|a}  P_{0|a}}
+(d\lam_a)^2
+=(d\xi_a)^2
+\eeq
+
+\qed
+
+
+\subsection{Fisher metric (non-binary nodes)}
+
+
+
+\begin{claim}
+
+\beq
+(ds)^2 =
+\sum_{\rvx\in nds(\calb)}\sum_{a\in pa(\rvx)}P(a)\sum_{x_1\in \men{val}(\rvx)}
+\sum_{x_2\in \men{val}(\rvx)}
+(P_{x_1|a}\delta_{x_1}^{x_2}
+-P_{x_2|a}P_{x_1|a}
+)d\prlam{\rvx|pa(\rvx)}{x_1|a}d\prlam{\rvx|pa(\rvx)}{x_2|a}
+\eeq
+
+\end{claim}
+\proof
+
+
+\beq
+LL_{x'|a}=
+\sum_{x\in \men{val}(\rvx)}
+\prlam{\rvx|pa(\rvx)}{x|a}
+\delta_x^{x'}
+-\ln Z_\rvx(a)
+\eeq
+
+\beq
+\pder{LL_{x|a}}
+{\prlam{\rvx|pa(\rvx)}{x'|a}}
+=\delta_x^{x'}-
+\frac{\prlam{\rvx|pa(\rvx)}{x|a}}
+{Z_\rvx(a)}=
+\delta^x_{x'}-
+\prob{\rvx|pa(\rvx)}{x'|a}
+\eeq
+
+\beqa
+\sum_x P_x
+( \delta_{x_1}^x-P_{x_1})
+( \delta_{x_2}^x-P_{x_2}) &=&
+P_{x_1}\delta_{x_1}^{x_2}
+- P_{x_2}P_{x_1}
+- P_{x_2}P_{x_1} +P_{x_2}P_{x_1}
+\\
+&=&
+P_{x_1}\delta_{x_1}^{x_2}
+-P_{x_2}P_{x_1}
+\label{eq-av-variance}
+\eeqa
+
+\beqa
+\metric_{\lam, \lam}^\rvx
+&=&
+\sum_a \prob{pa(\rvx)}{a}
+E_{\rvx|a}\left[
+\pder{LL_{x|a}}
+{\prlam{\rvx|pa(\rvx)}{x_1|a}}
+\pder{LL_{x|a}}
+{\prlam{\rvx|pa(\rvx)}{x_2|a}}
+\right]
+\\
+&=&
+\sum_a \prob{pa(\rvx)}{a}
+E_{\rvx|a}\left[
+(\delta^x_{x_1}-
+\underbrace{\prob{\rvx|pa(\rvx)}{x_1|a}}_{P_{x_1|a}})
+(\delta^x_{x_2}-
+\underbrace{\prob{\rvx|pa(\rvx)}{x_2|a}}
+_{P_{x_2|a}}
+)
+\right]
+\\
+\\
+&=&
+\sum_a \prob{pa(\rvx)}{a}
+(P_{x_1|a}\delta_{x_1}^{x_2}
+-P_{x_2|a}P_{x_1|a}
+) \quad (\text{by equation \ref{eq-av-variance}})
+\eeqa
+
+
+
+\beq
+\metric_{\lam,\lam}=
+diag(\metric^\rva, \metric^\rvb, \metric^\rvc,
+\metric^\rvd, \metric^\rvf)
+\eeq
+
+\qed
+
+%\\
+%\text{
+%subject to $\sum_x P_{x|a}=1$ for all $a\in pa(\rvx)$.
+%}
+%\end{array}
+
+The following identity
+is useful in finding
+the inverse $\metric^{\lam\lam}$
+of $\metric_{\lam\lam}$.
+\begin{claim}
+Suppose $p_1 + p_2 + \ldots p_n=1$ and we designate $n$ the reference state.
+Let
+
+\beq
+p=\begin{pmatrix}
+p_1 \\p_2 \\\vdots \\p_{n-1}
+\end{pmatrix}
+,\quad
+u = \begin{pmatrix}
+1 \\1 \\ \vdots \\1
+\end{pmatrix}\quad \text{($n-1$ component column vectors)}
+\eeq
+Then
+
+\beq
+(diag(p_i)- pp^T)\left
+(diag\left(\frac{1}{p_i}\right)+ \frac{1}{p_n}u u^T
+\right)=I
+\eeq
+
+
+\end{claim}
+\proof
+
+\beq
+(diag(p_i)- pp^T)diag\left(\frac{1}{p_i}\right)=I -pu^T
+\eeq
+
+
+\beq
+(diag(p_i)- pp^T) \frac{1}{p_n}uu^T=
+\frac{1}{p_n}
+(p u^T-pu^T\underbrace
+{(u^Tp)}_{1-p_n})=pu^T
+\eeq
+Adding the right sides of
+the last 2 equation gives 1.
+
+
+\qed
+
+\beqa
+\av{\delta^\rvx_{x_1}, \delta^\rvx_{x_2}}
+&=&
+E[\delta^\rvx_{x_1}
+ \delta^\rvx_{x_2}]-
+E[\delta^\rvx_{x_1}]
+E[\delta^\rvx_{x_2}]
+\\
+&=&
+\sum_x P(x)
+\delta^\rvx_{x_1}
+ \delta^\rvx_{x_2}
+-
+P(x_1)P(x_2)
+\\
+&=&
+P(x_1) \delta_{x_1}^{x_2}-
+P(x_1)P(x_2)
+\eeqa
+
+\beq
+C_{\rvb|a}(b_1, b_2) = \av{\delta^\rvb_{b_1}, \delta^\rvb_{b_2}}_{|a}=
+P_{b_1|a}\delta_{b_1}^{b_2}-
+P_{b_1|a}P_{b_2|a}
+\eeq
+
+%\beq
+%C_{\rvf|c,e}(f_1, f_2) = \av{\delta^\rvf_{f_1}, \delta^\rvf_{f_2}}_{|c,e}=
+%P_{f_1|c,e}\delta_{f_1}^{f_2}-
+%P_{f_1|c,e}P_{f_2|c,e}
+%\eeq
+
+\beq
+\elli{\rvb|a}(b_1, b_2)=
+\sqrt{P(a)}[C_{\rvb|a}]^{\frac{1}{2}}(b_1, b_2)
+\eeq
+$C_{\rvb|a}$ is an $\men{val}(\rvb)
+\times \men{val}(\rvb)$ symmetric matrix.
+To find it square root, diagonalize it
+and take the square root
+of its eigenvalues. Since it is
+real Hermitian, it can always be diagonalized. It can also be shown that
+its eigenvalues are non-negative.
+
+\beq
+(\elli{\rvb|a})^{-1}=
+\frac{1}{\sqrt{P(a)}}
+[C_{\rvb|a}]^{-\;\frac{1}{2}}=
+\frac{1}{\sqrt{P(a)}}
+[C_{\rvb|a}^{-1}]^{\frac{1}{2}}
+\eeq
+
+
+\beq
+\boxed
+{\wul{\chi^{\rvb|a}(b)}=
+\elli{\rvb|a}(b, b')
+\wul{d\lam^{\rvb|a}(b')}}
+\eeq
+
+
+\beq
+\boxed{\vece_{\rvb|a'}(b')=
+[\elli{\rvb|a'}]^{-1}(b',b'')
+\vecpder{\lam^{\rvb|a'}(b'')}}
+\eeq
+
+\beq
+\wul{\chi^{\rvb|a}(b)}(
+\vece_{\rvb|a'}(b')
+)=
+\delta(a,a')\delta(b, b')
+\eeq
+
+
+
+
+
+\beq
+\elli{\rvf|c,e}(f, f')=
+\sqrt{P(c,e)}
+[C_{\rvf|c,e}]^{\frac{1}{2}}(f, f')
+\eeq
+
+\beq
+\wul{\chi^{\rvf|c,e}(f)}=
+\elli{\rvf|c,e}(f, f') \wul{d\lam^{\rvf|c,e}(f')}
+\eeq
+
+\beq
+(ds)^2 = \sum_{\rvx\in nds(\calb)}
+\sum_{a\in pa(\rvx)}
+\sum_{x\in \men{val}(\rvx)}
+\chi^{\rvx|a}(x)
+\chi^{\rvx|a}(x)
+\eeq
+
+\hrule
+Diagonal metrics
+
+This section is of minor interest and can be skipped
+without loosing the thread.
+
+As we've seen, for non-binary nodes, the metric for $\lam^i$
+coordinates is block diagonal.
+It's possible to
+define a diagonal
+metric for
+non-binary nodes,
+but then the
+normalization
+of probabilities
+must be imposed
+as a separate
+constraint
+that collapses
+the manifold
+to a submanifold.
+In this section, we
+describe
+two metrics that are
+diagonal but {\bf subject to
+constraints} (STC):
+a metric for  probabilities, and a metric for
+probability amplitudes.
+By a {\bf probability amplitude} we mean the square root of a probability times a phase factor.\footnote{Probability amplitudes arise in Quantum Mechanics
+as wavefunctions, so this might be
+of interest in the future,
+when dealing with Quantum Bayesian Networks.}
+
+Suppose $P_x \geq 0$ is a
+probability satisfying $\sum_x P_x=1$.
+Define the
+probability amplitude $\cala_x$ of $P_x$ by
+
+\beq
+\cala_x = \sqrt{P_x}
+\eeq
+
+\begin{claim}
+
+\beq
+(ds)^2=
+\sum_{\rvx \in nds(\calb)}
+\sum_{a\in val(pa(\rvx))}
+P(a)\sum_{x\in {val}(\rvx)}
+\underbrace
+{\frac{(dP_{x|a})^2}{P_{x|a}}}_{4
+(d\cala^\rvx_{x|a})^2}
+\eeq
+subject to
+
+\beq
+\underbrace{\sum_{x\in val(\rvx)}P_{x|a}
+=1}_
+{\sum_{x\in val(\rvx)} (\cala_{x|a})^2=1}
+\eeq
+ for all
+$a\in val(pa(\rvx))$
+\end{claim}
+\proof
+
+\beq
+\metric_{P_{x_1},P_{x_2}}=
+E_\rvx\left[
+\pder{\ln P(\rvx)}{P_{x_1}}
+\pder{\ln P(\rvx)}{P_{x_2}}
+\right]
+= \sum_{x} P_x
+\left[
+\frac{1}{P_x}\delta_{x_1}^x
+\frac{1}{P_x}\delta_{x_2}^x
+\right]
+=
+\frac{1}{P_{x_1}}\delta_{x_1}^{x_2}
+\eeq
+so
+
+
+\beq
+(ds)^2 = \sum_{x\in val(\rvx)}
+\frac{(dP_x)^2}{P_x}
+\eeq
+subject to
+$\sum_{x\in val{\rvx}}P_x =1
+$.
+More generally,
+
+\beq
+(ds)^2=
+\sum_{\rvx \in nds(\calb)}
+\sum_{a\in val(pa(\rvx))}
+P(a)\sum_{x\in {val}(\rvx)}
+\frac{(dP_{x|a})^2}{P_{x|a}}
+\eeq
+subject to $\sum_{x\in val(\rvx)}P_{x|a}=1$
+for all $a\in val(pa(\rvx))$
+
+Define $\cala_x$ by
+
+
+\beq
+\cala_x =  \sqrt{P_x},\quad P_x = \left( \cala_x\right)^2
+\eeq
+Then
+
+\beq d\cala_x = \frac{dP_x}{2\sqrt{P_x}},\quad
+dP_x = 2\cala_x d\cala_x
+\eeq
+so
+
+\beq
+\frac{(dP_x)^2}{P_x}
+=
+4 (d\cala_x)^2
+\eeq
+
+
+%\beq
+%(ds(a))^2 =
+%P(a)\sum_{x\in val(\rvx)}(d\cala_{x|a})^2
+%\eeq
+%
+%\beq
+%P(x|a) = \frac{\exp(\lam_{x|a})}{Z_\rvx(a)}
+%,\quad
+%\cala_{x|a}=
+%2
+%\frac{\exp(\frac{1}{2}\lam_{x|a})}
+%{\sqrt{Z_\rvx(a)}}
+%\eeq
+%
+%\beq
+%P(N_\rvx|a)=
+%\frac{1}{Z_\rvx(a)},\quad
+%\cala_{N_\rvx|a}=
+%\frac{2}{\sqrt{Z_\rvx(a)}}
+%\eeq
+%
+%
+%\beq
+%\lam_{x|a}
+%=
+%\ln
+%\left(
+%\frac{P_{x|a}}{P_{N_\rvx|a}}
+%\right)=
+%2\ln
+%\left(
+%\frac{\cala_{x|a}}{\cala_{N_\rvx|a}}
+%\right)
+%\eeq
+%
+%Six vertex example,
+%node $\rvd$
+%
+%\beq
+%\cala^\rvd_{d|b,c}=
+%2\sqrt{P(d|b,c)}
+%\eeq
+
+
+\qed
+
+\subsection{Connection 1-forms}
+
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{l|l|l|l|l|l|l|}
+\hline
+\multicolumn{1}{|l|}{} & \cellcolor[HTML]{FFCCC9}$\rva$ & \cellcolor[HTML]{FFCCC9}$\rvb|a$ & \cellcolor[HTML]{FFCCC9}$\rvc|a$ & \cellcolor[HTML]{FFCCC9}$\rvd|b,c$ & \cellcolor[HTML]{FFCCC9}$\rve|d$ & \cellcolor[HTML]{FFCCC9}$\rvf|c,e$ \\ \hline
+\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rva$} & 0 &  &  &  &  &  \\ \hline
+\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rvb|a$} &  & $0^{2\times 2}$ & $0^ {2\times 2}$ &  &  &  \\ \hline
+\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rvc|a$} &  & $0^{2\times 2}$ & $0^{2\times 2}$ &  &  &  \\ \hline
+\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rvd|b,c$} &  &  &  & $0^{4\times 4}$ &  &  \\ \hline
+\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rve|d$} &  &  &  &  & $0^{2\times 2}$ &  \\ \hline
+\cellcolor[HTML]{9AFF99}$\rvf|c,e$ &  &  &  &  &  & $0^{4\times 4}$ \\ \cline{2-7}
+\end{tabular}
+\caption{xx}
+\label{tab-zero-connection--6vertex-eg}
+\end{table}
+
+
+
+Metric compatibility gives
+
+\beq
+\wul{\omega\indices{^i_j}}=-\wul{\omega\indices{^j_i}}
+\eeq
+
+\begin{claim}(Connection 1-forms for curvilinear coordinates)
+
+If
+
+\beq
+\wul{\chi^i}= \elli{i}\wul{d\lam^i}
+,\quad \vece_i = \frac{1}{\elli{i}}
+\vecpder{\lam^i}
+\eeq
+and
+
+\beq
+(ds)^2 =\sum_i
+(\elli{i}d\lam^i)^2= \sum_i (\chi^i)^2
+\eeq
+then
+
+\beq
+\wul{\omega\indices{^i_j}}=
+\frac{1}{\elli{j
+}}
+\pder{\ln \elli{i}}
+{\lam^j}\wul{\chi^i}
+- (i\swap j)
+\eeq
+for $i\neq j$
+\end{claim}
+\proof
+
+Cartan's first structure
+equation
+
+\beq
+\wul{d\chi^i}+
+\wul{\omega\indices{^i_j}}\wedge
+\wul{\chi^j}=0
+\eeq
+
+\beqa
+\wul{d\chi^i}&=&
+d(\elli{i} \wul{d\lam^i})
+\\
+&=&
+\wul{d\elli{i}}
+\wedge \wul{d\lam^i}
+\\
+&=&
+\pder{\elli{i}}
+{\lam^k}
+\wul{d\lam^k}
+\wedge \wul{d\lam^i}
+\\
+&=&
+\frac{1}{\elli{k}}
+\pder{\ln\elli{i}}
+{\lam^k}
+\wul{\chi^k}
+\wedge \wul{\chi^i}
+\eeqa
+
+\qed
+
+\beq
+\elli{i}= \sqrt{w_i}
+\eeq
+
+\beq
+VSm(x) = Sm(x)(1-Sm(x))=
+Sm(x)Sm^C(x)
+\eeq
+
+\beqa
+w_{\rva}&=& VSm(-\lam_{\rva})
+\\
+w_{\rvb|a}&=& P(a)VSm(-\lam_{\rvb|a})
+\\
+w_{\rvc|a}&=& P(a)VSm(-\lam_{\rvc|a})
+\\
+w_{\rvd|bc}&=& P(b,c)VSm(-\lam_{\rvd|bc})
+\\
+w_{\rve|d}&=& P(d)VSm(-\lam_{\rve|d})
+\\
+w_{\rvf|ce}&=& P(b,c)VSm(-\lam_{\rvf|ce})\eeqa
+
+\subsubsection{example}
+
+Example, $\rvf-\rvb$ connection 1-form
+
+$\rvs\rarrow \rvb$, $\rvt\rarrow \rvf$
+\beq
+\metric_{\lam_{\rvb|a}, \lam_{\rvb|a}}=
+[\elli{\rvb|a}]^2,\quad
+\wul{\chi^{\rvb|a}}=
+\elli{\rvb|a}\wul{d\lam_{\rvb|a}}
+\eeq
+
+\beq
+\metric_{\lam_{\rvf|c,e}, \lam_{\rvf|c,e}}=
+[\elli{\rvf|c,e}]^2
+,\quad
+\wul{\chi^{\rvf|c,e}}=
+\elli{\rvf|c,e}\wul{d\lam_{\rvf|c,e}}
+\eeq
+
+\beq
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}=
+\frac{1}{\elli{\rvb|a}}
+\pder{\elli{\rvf|c,e}}
+{\lam_{\rvb|a}}
+\wul{\chi^{\rvf|c,e}}
+- (\rvf|c,e\swap \rvb|a)
+\eeq
+The second term is zero
+because, by causality,
+$\pder{\elli{\rva|b}}
+{\lam_{\rvf|c,e}}=0$.
+We are assuming
+$\rvb$ is an ancestor of $\rvf$.
+
+Now inserting
+the definition of $\elli{\rvf|c,e}$,
+we get
+
+\beq
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}=
+\frac{1}{\elli{\rvb|a}}
+\pder{\ln P^{\frac{1}{2}}(c,e)}
+{\lam_{\rvb|a}}
+\wul{\chi^{\rvf|c,e}}
+\eeq
+
+\beq
+P(c,e)=\sum_{a,b,d}
+P(e|d)P(d|b,c)
+P(c|a)P(b|a)P(a)
+\eeq
+
+\beq
+\pder{\ln P(c,e)}
+{\lam_{\rvb|a}}
+=
+\frac{1}{P(c,e)}
+\sum_{a',b,d}
+P(e|d)P(d|b,c)
+P(c|a')
+\pder{P(b|a')}{
+\lam_{\rvb|a}
+}
+P(a')
+\eeq
+
+
+\beq
+P(b|a')=
+\frac{e^{b\lam_{\rvb|a'}}}
+{1+e^{\lam_{\rvb|a'}}},
+\quad \ln P(b|a')= b\lam_{\rvb|a'}
+-\ln Z
+\eeq
+try to express everything
+using probabilities. Don't
+use $Sc()$ functions until necessary, because
+they hide probabilities.
+
+\beq
+\partial_{\lam_{\rvb|a}}
+\ln P(b|a')= \delta_a^{a'}
+\left(
+b -\frac{e^\lam_{\rvb|a}}{Z}
+\right)=
+\delta_a^{a'}
+\left(
+b -\prob{\rvb|\rva}{1|a}
+\right)
+\eeq
+
+\beqa
+\sum_d P(e|d)P(d|b,c)
+&=&
+\sum_d P(e|d, b, c)P(d|b,c) \quad \text{(this follows from bnet)}
+\\
+&=&
+\sum_d P(e, d|b, c)
+\\
+&=&
+P(e|b,c)
+\eeqa
+
+
+\beqa
+\pder{\ln P(c,e)}
+{\lam_{\rvb|a}}
+&=&
+\frac{P(c,a)}{P(c,e)}
+\sum_b P(e|b,c)P(b|a)(b-\prob{\rvb|\rva}{1|a})
+\\
+&=&
+\frac{1}{P(c,e)}
+\sum_b P(e, b, c, a)(b-\prob{\rvb|\rva}{1|a})
+\\
+&=&
+\sum_{b} P(b, a|c,e)(b-\prob{\rvb|\rva}{1|a})
+\\
+&=&
+\prob{\rvb,\rva|\rvc,\rve}{1,a|c,e}-P( a|c,e)\prob{\rvb|\rva}{1|a}
+\\
+&=&
+P( a|c,e)
+[\prob{\rvb|\rva,\rvc,\rve}{1|a,c,e}-\prob{\rvb|\rva}{1|a}]
+\eeqa
+
+\begin{align}
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}&=
+P( a|c,e)
+[\prob{\rvb|\rva,\rvc,\rve}{1|a,c,e}-\prob{\rvb|\rva}{1|a}]
+\frac{\wul{\chi^{\rvf|c,e}}}{2\elli{\rvb|a}}
+\\
+&=
+\bcen
+\xymatrix{
+a
+\\
+c,e\ar[u]
+}
+\ecen
+\left(
+\bcen
+\xymatrix{
+b=1
+&a\ar[l]
+\\
+&c,e\ar[lu]
+}
+\ecen
+-
+\bcen
+\xymatrix{
+b=1
+&a\ar[l]
+\\
+&
+}
+\ecen
+\right)
+\frac{\wul{\chi^{\rvf|c,e}}}{2\elli{\rvb|a}}
+\end{align}
+
+\subsubsection{proof}
+
+$s=source$, $target$
+If $\rvs$ is upstream of $\rvt$ (i.e., $\rvs $ is an ancestor of $\rvt$)
+
+\begin{claim}
+\begin{align}
+\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}
+_{\rvs|x_{pa(\rvs)}}
+}
+}
+&=
+P(x_{pa(\rvs)}|x_{pa(\rvt)})
+\left(
+\prob{\rvs|pa(\rvs),pa(\rvt)}{1|
+x_{pa(\rvs)},  x_{pa(\rvt)} }
+-
+\prob{\rvs|pa(\rvs)}{1|
+x_{pa(\rvs)}}
+\right)
+\frac{\wul{\chi^{\rvt|x_{pa(\rvt)}}}}{2\sqrt{w_{\rvs|pa(\rvs)}}}
+\\
+&=
+\bcen
+\xymatrix{
+x_{pa(\rvs)}
+\\
+x_{pa(\rvx)}\ar[u]
+}
+\ecen
+\left(
+\bcen
+\xymatrix{
+s=1
+&x_{pa(\rvs)}\ar[l]
+\\
+&x_{pa(\rvx)}\ar[lu]
+}
+\ecen
+-
+\bcen
+\xymatrix{
+s=1
+&x_{pa(\rvs)}\ar[l]
+\\
+&
+}
+\ecen
+\right)
+\frac{\wul{\chi^{\rvt|x_{pa(\rvt)}}}}{2\sqrt{w_{\rvs|pa(\rvs)}}}
+\end{align}
+\end{claim}
+\proof
+
+Example, $\rvt-\rvs$ connection 1-form
+
+
+\beq
+\metric_{\lam_{\rvs|x_{pa(\rvs)}}, \lam_{\rvs|x_{pa(\rvs)}}}=
+[\elli{\rvs|x_{pa(\rvs)}}]^2,\quad
+\wul{\chi^{\rvs|x_{pa(\rvs)}}}=
+\elli{\rvs|x_{pa(\rvs)}}\wul{d\lam_{\rvs|x_{pa(\rvs)}}}
+\eeq
+
+\beq
+\metric_{\lam_{\rvt|x_{pa(\rvt)}}, \lam_{\rvt|x_{pa(\rvt)}}}=
+[\elli{\rvt|x_{pa(\rvt)}}]^2
+,\quad
+\wul{\chi^{\rvt|x_{pa(\rvt)}}}=
+\elli{\rvt|x_{pa(\rvt)}}\wul{d\lam_{\rvt|x_{pa(\rvt)}}}
+\eeq
+
+\beq
+\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}}=
+\frac{1}{\elli{\rvs|x_{pa(\rvs)}}}
+\pder{\elli{\rvt|x_{pa(\rvt)}}}
+{\lam_{\rvs|x_{pa(\rvs)}}}
+\wul{\chi^{\rvt|x_{pa(\rvt)}}}
+- (\rvt|x_{pa(\rvt)}\swap \rvs|x_{pa(\rvs)})
+\eeq
+The second term is zero
+because, by causality,
+$\pder{\elli{pa(\rvs)|s}}
+{\lam_{\rvt|x_{pa(\rvt)}}}=0$.
+We are assuming
+$\rvs$ is an ancestor of $\rvt$.
+
+Now inserting
+the definition of $\elli{\rvt|x_{pa(\rvt)}}$,
+we get
+
+\beq
+\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}}=
+\frac{1}{\elli{\rvs|x_{pa(\rvs)}}}
+\pder{\ln P^{\frac{1}{2}}(x_{pa(\rvt)})}
+{\lam_{\rvs|x_{pa(\rvs)}}}
+\wul{\chi^{\rvt|x_{pa(\rvt)}}}
+\eeq
+
+\beq
+P(x_{pa(\rvt)})=\sum_{s,x_{pa(\rvs)}'}
+P(x_{pa(\rvt)}|s, x_{pa(\rvs)}')
+P(s|x_{pa(\rvs)}')
+P(x_{pa(\rvs)}')
+\eeq
+
+\beq
+\pder{\ln P(x_{pa(\rvt)})}
+{\lam_{\rvs|x_{pa(\rvs)}}}
+=
+\frac{1}{P(x_{pa(\rvt)})}
+\sum_{s,x_{pa(\rvs)}'}
+P(x_{pa(\rvt)}|s, x_{pa(\rvs)}')
+\pder{P(s|x_{pa(\rvs)}')}{
+\lam_{\rvs|x_{pa(\rvs)}}
+}
+P(x_{pa(\rvs)}')
+\eeq
+
+
+\beq
+P(s|x_{pa(\rvs)}')=
+\frac{e^{s\lam_{\rvs|x_{pa(\rvs)}'}}}
+{1+e^{\lam_{\rvs|x_{pa(\rvs)}'}}},
+\quad \ln P(s|x_{pa(\rvs)}')= s\lam_{\rvs|x_{pa(\rvs)}'}
+-\ln Z
+\eeq
+try to express everything
+using probabilities. Don't
+use $Sc()$ functions until necessary, because
+they hide probabilities.
+
+\beq
+\partial_{\lam_{\rvs|x_{pa(\rvs)}}}
+\ln P(s|x_{pa(\rvs)}')= \delta_{x_{pa(\rvs)}}^{x_{pa(\rvs)}'}
+\left(
+s -\frac{e^\lam_{\rvs|x_{pa(\rvs)}}}{Z}
+\right)=
+\delta_{x_{pa(\rvs)}}^{{x_{pa(\rvs)}}'}
+\left(
+s -\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}
+\right)
+\eeq
+
+
+
+\begin{align}
+\pder{\ln P(x_{pa(\rvt)})}
+{\lam_{\rvs|x_{pa(\rvs)}}}
+&=
+\frac{1}{P(x_{pa(\rvt)})}
+\sum_s
+P(x_{pa(\rvt)}|s, x_{pa(\rvs)}) P(x_{pa(\rvs)})
+P(s|x_{pa(\rvs)})
+(s-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}})
+\\
+&=
+\frac{1}{P(x_{pa(\rvt)})}
+\sum_s P(s ,{x_{pa(\rvs)}},
+x_{pa(\rvt)}) (s-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}})
+\\
+&=
+\sum_s P(s, {x_{pa(\rvs)}}|x_{pa(\rvt)})(s-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}})
+\\
+&=
+\prob{\rvs,pa(\rvs)|pa(\rvt)}{1,{x_{pa(\rvs)}}|x_{pa(\rvt)}}-P( {x_{pa(\rvs)}}|x_{pa(\rvt)})\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}
+\\
+&=
+P( {x_{pa(\rvs)}}|x_{pa(\rvt)})
+[\prob{\rvs|pa(\rvs),pa(\rvt)}{1|x_{pa(\rvs)},x_{pa(\rvt)}}-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}]
+\end{align}
+
+\beq
+\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}}=
+P( {x_{pa(\rvs)}}|x_{pa(\rvt)})
+[\prob{\rvs|pa(\rvs),pa(\rvt)}{1|x_{pa(\rvs)},x_{pa(\rvt)}}-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}]
+\frac{\wul{\chi^{\rvt|x_{pa(\rvt)}}}}{2\elli{\rvs|x_{pa(\rvs)}}}
+\eeq
+
+\qed
+
+Note that, as $\rvs$ and $\rvt$ \qt{grow farther apart},
+
+\beq
+\prob{\rvs|pa(\rvs),pa(\rvt)}{1|x_{pa(\rvs)},x_{pa(\rvt)}}
+\rarrow
+\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}
+\eeq
+so
+
+\beq
+\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}}
+\rarrow 0
+\eeq
+
+
+
+Cartan's first structure equation
+
+
+\beq
+\wul{d\chi^i}
++
+\wul{\omega\indices{^i_j}}
+\wedge
+\wul{\chi^j}=0
+\eeq
+
+metric compatibility
+implies
+
+\beq
+\wul{\omega\indices{^i_j}}=-
+\wul{\omega\indices{^j_i}}
+\eeq
+
+\begin{claim}
+
+\beq
+\wul{d_\rvb\chi^{\rvf|c,e}}
+(f)=
+\frac{1}{2}\vece_{\rvb|a}(b)\left[
+\ln P(c,e)
+\right]
+\underbrace{\wul{\chi^{\rvb|a}(b)}
+\wedge
+\wul{\chi^{\rvf|c,e}(f)}}_{
+-\wul{\chi^{\rvf|c,e}(f)}
+\wedge
+\wul{\chi^{\rvb|a}(b)}
+}
+\eeq
+
+\end{claim}
+\proof
+\beq
+\ln \elli{\rvf|c,e} =
+\frac{1}{2}\ln P(c,e)
++\frac{1}{2}
+\ln C_{\rvf|c,e}
+\eeq
+
+\beq
+\pder{C_{\rvf|c,e}}
+{\lam^{\rvb|a}(b)}=0
+\eeq
+
+\beq
+\pder{\elli{\rvf|c,e}}
+{\lam^{\rvb|a}(b)}=
+\frac{1}{2}
+\pder{\ln P(c,e)}
+{\lam^{\rvb|a}(b)}
+\elli{\rvf|c,e}
+\eeq
+
+\beqa
+\wul{d_\rvb\chi^{\rvf|c,e}}
+(f)&=&
+\wul{d_\rvb\elli{\rvf|c,e}(f, f')}
+\wedge
+\wul{d\lam^{\rvf|c,e}(f')}
+\\
+&=&
+\frac{1}{2}
+\pder{\ln P(c,e)}
+{\lam^{\rvb|a}(b)}
+\wul{d\lam^{\rvb|a}(b)}\elli{\rvf|c,e}(f,f')
+\wedge
+\wul{d\lam^{\rvf|c,e}(f')}
+\\
+&=&
+\frac{1}{2}
+\pder{\ln P(c,e)}
+{\lam^{\rvb|a}(b)}
+\wul{d\lam^{\rvb|a}(b)}
+\wedge
+\underbrace
+{\elli{\rvf|c,e}(f,f')
+\wul{d\lam^{\rvf|c,e}(f')}}_
+{\wul{\chi^{\rvf|c,e}(f)}}
+\\
+&=&
+\frac{1}{2}
+[\elli{\rvb|a}]^{-1}(b,b')
+\pder{\ln P(c,e)}
+{\lam^{\rvb|a}(b')}
+\elli{\rvb|a}(b,b'')
+\wul{d\lam^{\rvb|a}(b'')}
+\wedge
+\wul{\chi^{\rvf|c,e}(f)}
+\\
+&=&
+\frac{1}{2}\vece_{\rvb|a}(b)\left[
+\ln P(c,e)
+\right]
+\wul{\chi^{\rvb|a}(b)}
+\wedge
+\wul{\chi^{\rvf|c,e}(f)}
+\eeqa
+\qed
+
+\begin{claim}
+
+\beq
+\boxed{\pder{\ln P(c,e)}{
+\lam^{\rvb|a}(b)
+}=
+P(a|c,e)
+\left[P(b|a,c,e)-P(b|a)
+\right]}
+\eeq
+
+\end{claim}
+\proof
+
+\beqa
+P(c,e)&=&
+\sum_{a,b,d}
+P(e|d)P(d|b,c)
+P(c|a)P(b|a)P(a)
+\\
+&=&
+\sum_{a,b}P(c,e|a,b)P(b|a)P(a)
+\eeqa
+
+\beq
+P(c,e|a,b)=
+\sum_d P(e|d)P(d|b,c)
+P(c|a)
+\eeq
+
+\beq
+P(b|a) =
+\frac{\exp(\lam^{\rvb|a}(b))}{Z^\rvb(a)}
+\eeq
+
+\beq
+Z^\rvb(a)=
+1+
+\sum_{b\in \men{val}(\rvb)}\exp(\lam^{\rvb|a}(b))
+\eeq
+
+\beq
+P(N_\rvb|a)= \frac{1}{Z_\rvb(a)}
+\eeq
+
+\beq
+\pder{\ln P(b|a)}{
+\lam^{\rvb|a'}(b')
+}=
+(\delta_b^{b'}
+-P(b'|a))\delta_a^{a'}
+\eeq
+
+\begin{align}
+\pder{P(c,e)}{
+\lam^{\rvb|a}(b)
+}
+&=
+\sum_{a_1,b_1}P(c,e|a_1,b_1)
+\pder{P(b_1|a_1)}{
+\lam^{\rvb|a_1}(b_1)
+}
+P(a_1)
+\\
+&=
+\sum_{a_1,b_1}P(c,e|a_1,b_1)
+(\delta_b^{b_1}
+-P(b|a))P(b_1|a_1)\delta_a^{a_1}
+P(a_1)
+\\
+&=
+P(c,e|b,a)P(b,a)
+-
+\sum_{b_1}P(c,e|a,b_1)P(b|a)P(b_1|a)P(a)
+\\
+&=
+P(a,b)
+\left[P(c,e|a,b)-
+\sum_{b_1}
+P(c,e|a,b_1)
+P(b_1|a)\right]
+\\
+&=
+P(a,b,c,e)-P(b|a)P(c,e,a)
+\\
+&=
+P(a|c,e)
+\left[P(b|a,c,e)-P(b|a)
+\right]
+\end{align}
+
+\qed
+
+\beq
+d_\rvb \chi^{\rvf|c,e}(f)
++
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}
+\wedge
+\wul{\chi^{\rvb|a}(b)}=0
+\eeq
+
+\beq
+-\;\frac{1}{2}\vece_{\rvb|a}(b)\left[
+\ln P(c,e)
+\right]
+\wul{\chi^{\rvf|c,e}(f)}
+\wedge
+\wul{\chi^{\rvb|a}(b)}
++
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}
+\wul{\chi^{\rvb|a}(b)}=0
+\eeq
+
+\beq
+\boxed{
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}
+=
+\frac{1}{2}\vece_{\rvb|a}(b)\left[
+\ln P(c,e)
+\right]
+\wul{\chi^{\rvf|c,e}(f)}}
+\eeq
+
+\beq
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}
+=
+K^{c,e}_a(b) \wul{\chi^{\rvf|c,e}(f)}
+\eeq
+where
+
+\beqa
+K^{c,e}_a(b)
+&=&\frac{1}{2}
+[\elli{\rvb|a}]^{-1}(b,b')
+P(a|c,e)
+\left[P(b'|a,c,e)-P(b'|a)
+\right]
+\\
+&=&
+\frac{1}{2}
+[\elli{\rvb|a}]^{-1}(b,b')
+\bcen
+\xymatrix{
+a
+\\
+c,e\ar[u]
+}
+\ecen
+\left(
+\bcen
+\xymatrix{
+b'
+&a\ar[l]
+\\
+&c,e\ar[lu]
+}
+\ecen
+-
+\bcen
+\xymatrix{
+b'
+&a\ar[l]
+\\
+&
+}
+\ecen
+\right)
+\eeqa
+
+\beq
+\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}=-
+\wul{\omega\indices{^{\rvb|a}_{\rvf|c,e}}(f,b)}
+\eeq
+
+
+\beq
+\wul{\omega\indices{^{\rvf|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}(f,s)}
+=
+K^{x_{pa(\rvt)}}_{x_{pa(\rvs)}}(s) \wul{\chi^{\rvf|x_{pa(\rvt)}}(f)}
+\eeq
+where
+
+\begin{align}
+K^{x_{pa(\rvt)}}_{x_{pa(\rvs)}}(s)
+&=&\frac{1}{2}
+[\elli{\rvs|x_{pa(\rvs)}}]^{-1}(s,s')
+P(x_{pa(\rvs)}|x_{pa(\rvt)})
+\left[P(s'|x_{pa(\rvs)},x_{pa(\rvt)})-P(s'|x_{pa(\rvs)})
+\right]
+\\
+&=&
+\frac{1}{2}
+[\elli{\rvs|x_{pa(\rvs)}}]^{-1}(s,s')
+\bcen
+\xymatrix{
+x_{pa(\rvs)}
+\\
+x_{pa(\rvt)}\ar[u]
+}
+\ecen
+\left(
+\bcen
+\xymatrix{
+s'
+&x_{pa(\rvs)}\ar[l]
+\\
+&x_{pa(\rvt)}\ar[lu]
+}
+\ecen
+-
+\bcen
+\xymatrix{
+s'
+&x_{pa(\rvs)}\ar[l]
+\\
+&
+}
+\ecen
+\right)
+\end{align}
+
+
+\beq
+\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}(x_{pa(\rvt)},x_{pa(\rvs)})}=-
+\wul{\omega\indices{^{\rvs|x_{pa(\rvs)}}_{\rvt|x_{pa(\rvt)}}}(x_{pa(\rvt)},x_{pa(\rvs)})}
+\eeq
+
