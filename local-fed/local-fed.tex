@@ -4,15 +4,53 @@
 
 FED= Family of Exponential
 Distributions
+
+This chapter is based
+entirely on conversations with ChatGPT and my own
+ thoughts, presented in my own words and notation.
+
+
+In Chapter \ref{ch-factor-joint-prob},
+we discussed various types
+of factorizations of a joint
+probability distribution.
+We left discussion of one of them,
+the \qt{local FED factorization},
+to a separate chapter, this one.
+
+In this chapter, not only do we define 
+the local FED partition functions for each 
+node of our example bnet $\calb$
+(see Fig.\ref{fig-2-boxes-bnet}),
+but also we explore
+Differential Geometry 
+constructs like 
+the Fisher metric and
+connection 1-forms 
+associated 
+ with $\calb$.
+This
+is highly
+relevant to the subject of
+Information Geometry,
+discussed in Section
+\ref{sec-prob-info-theory}.
+
+ 
+
+The idea behind local FED
+factorization is to first factor the joint probability
+into TPM (transition probability matrices) $P(x_i|x_{pa(\rvx_i)})$ in the same way it is done for bnet factorization, and then go one step further and use a \qt{local} (i.e., for each node) FED of each TPM.
 \hrule
 Preliminary notation
 
-The $\lodds(\;)$ (log-odds) and $Sm(\;)$ (sigmoid)
+The log-odds $\lodds(\;)$  and sigmoid $Sm(\;)$ 
 functions are discussed in Section \ref{sec-smoid}.
-
+In addition, we will 
+denote by $VB(x)$ the Bernoulli variance
 
 \beq
-VSm(x) = Sm(x)(1-Sm(x))= Sm(x)Sm^C(x)
+VB(x) = Sm(x)(1-Sm(x))= Sm(x)Sm^C(x)
 \eeq
 
 
@@ -55,14 +93,17 @@ then
 \eeq
 
 
-\subsection{Local partition functions (binary nodes)}
-The idea behind local FED
-factorization is to first factor the joint probability
-into TPM (transition probability matrices) $P(x_i|x_{pa(\rvx_i)})$ in the same way it is done for bnet factorization, and then go one step further and use a \qt{local} (i.e., for each node) FED of each TPM.
+\section{Local partition functions (binary nodes)}
 
-Let's see how it's done with
-our bnet example $\calb$.
-First, we write
+Let's start by showing
+how to obtain the
+FED factorization 
+of the joint
+probability distribution
+of our example bnet $\calb$.
+We first express
+the probability distribution
+as a bnet:
 
 
 \beq
@@ -70,8 +111,8 @@ P(x^6)=
 \prod_{i=1}^6
 P(x_i|x_{pa(\rvx_i)})
 \eeq
-Next we show how to parametrize with a FED each TPM.
-The procedure
+Next we parametrize with a FED each TPM.
+This parametrization
 is analogous
 for all vertices with a fixed number of parents. Hence, we will only consider 3 out of the 6 vertices of $\calb$:
 \begin{itemize}
@@ -174,14 +215,15 @@ already incorporates the normalization constraint
 \eeq
 So there is no need to constrain the manifold to a
 submanifold.
-Since we are assuming
-all nodes are binary (i.e., have 2 states),
+In this section, we will
+assume that
+all nodes are binary (i.e., have 2 states), so
 the total number of dofs (degrees of freedom) of our manifold
 can be counted by assuming
 
 \begin{itemize}
-\item 1 dof for vertices with no parents
-\item 2  dofs for vertices with one parent
+\item 1 dof for vertices with 0 parents
+\item 2  dofs for vertices with 1 parent
 \item 4 dofs for vertices
 with 2 parents
 \end{itemize}
@@ -302,6 +344,7 @@ Define $LL_{a}$ (log-likelihood) by
 \beq
 LL_a = \ln P(a|\theta_\rva)
 \eeq
+Hence
 
 \beq
 LL_a = -\ln Z_\rva + a\theta_\rva
@@ -311,6 +354,7 @@ Define $\lam_{a}$ (log-odds coordinate) by
 
 \beq
 \lam_a = LL_a + \ln Z_\rva = a \theta_\rva
+\label{eq-lam-a-theta}
 \eeq
 Hence
 
@@ -322,7 +366,9 @@ Hence
 Specifically, for $a=1$, $\lam_{a}$ equals
 
 \beq
-\lam_1 = \lodds(\prob{\rva}{1})
+\lam_1 = \ln \frac{\prob{\rva}{1}}
+{\prob{\rva}{0}}=
+\lodds(\prob{\rva}{1})
 \eeq
 
 \begin{claim}
@@ -334,9 +380,8 @@ Specifically, for $a=1$, $\lam_{a}$ equals
 \end{claim}
 \proof
 
-\beq
-\lam_1=\theta_\rva
-\eeq
+This follows immediately
+from Eq.(\ref{eq-lam-a-theta}).
 
 \qed
 
@@ -527,6 +572,7 @@ Define $\lam_{b|a}$ (log-odds coordinate) by
 \lam_{b|a}=
 LL_{b|a} + \ln Z_\rvb(a)=
 bX_a\cdot\theta
+\label{eq-ll-b-a-bXT}
 \eeq
 Hence
 
@@ -564,6 +610,8 @@ Specifically, for $b=1$, $\lam_{b|a}$ equals
 \end{claim}
 \proof
 
+From Eq.(\ref{eq-ll-b-a-bXT})
+
 \beq
 \left\{
 \begin{array}{l}
@@ -573,6 +621,7 @@ Specifically, for $b=1$, $\lam_{b|a}$ equals
 \end{array}
 \right.
 \eeq
+Define
 
 \beq
 \lam =\begin{pmatrix}
@@ -582,11 +631,13 @@ Specifically, for $b=1$, $\lam_{b|a}$ equals
 \theta_\rvb \\ \theta_{\rva\rvb}
 \end{pmatrix}
 \eeq
+Then
 
 \beq
 \lam = \MM \theta,\quad \theta = \MM^{-1}
 \lam
 \eeq
+Thus
 
 \beq
 \left\{
@@ -647,15 +698,15 @@ Local partition function $Z_\rvd(b,c)$
 %
 
 \beq
-\theta =
-(\theta_\rvd, \theta_{\rvd\rvb}, \theta_{\rvd\rvc}, \theta_{\rvd\rvb\rvc})^T,
-\quad
 X_{b,c} = \underbrace{X_c}
 _{\begin{pmatrix}1\\c\end{pmatrix}}
 \otimes
 \underbrace{X_b}
 _{\begin{pmatrix}1\\b\end{pmatrix}}
 =(1, b, c, bc)^T
+,\quad
+\theta =
+(\theta_\rvd, \theta_{\rvd\rvb}, \theta_{\rvd\rvc}, \theta_{\rvd\rvb\rvc})^T
 \eeq
 
 \beq
@@ -721,13 +772,6 @@ X_{b,c}\cdot \theta
 \hrule
 $\lam$ and $\theta$ expressed in terms of conditional probabilities
 
-Let
-
-\beq
-X_a = (1, a)^T,\quad
-\theta = (\theta_\rvb, \theta_{\rva\rvb})^T
-\eeq
-
 Define $LL_{d|b,c}$ (log-likelihood) by
 \beq
 LL_{d|b,c}=
@@ -748,6 +792,7 @@ LL_{d|b,c}
 +
 \ln Z_\rvd(b,c)=
 dX_{b,c}\cdot\theta
+\label{eq-d-Xbc-th}
 \eeq
 Hence
 
@@ -781,12 +826,12 @@ Specifically, for $d=1$, $\lam_{d|b,c}$ equals
 \begin{array}{l}
 \theta_\rvd= \lam_{1|0,0}
 \\
-\theta_{\rvb\rvd}=-\lam_{1|0,0}+\lam_{1|1,0}
+\theta_{\rvd\rvb}=-\lam_{1|0,0}+\lam_{1|1,0}
 \\
-\theta_{\rvc\rvd}=
+\theta_{\rvd\rvc}=
 -\lam_{1|0,0}+\lam_{1|0,1}
 \\
-\theta_{\rvb\rvc\rvd}
+\theta_{\rvd\rvb\rvc}
 =
 \lam_{1|0,0}
 -\lam_{1|1,0}
@@ -799,6 +844,8 @@ Specifically, for $d=1$, $\lam_{d|b,c}$ equals
 \end{claim}
 \proof
 
+From Eq,.(\ref{eq-d-Xbc-th})
+
 \beq
 \left\{
 \begin{array}{l}
@@ -807,29 +854,34 @@ Specifically, for $d=1$, $\lam_{d|b,c}$ equals
 \\
 \lam_{1|1,0}=
 \theta_\rvd
-+\theta_{\rvb\rvd}=X_{1,0}\cdot \theta
++\theta_{\rvd\rvb}=X_{1,0}\cdot \theta
 \\
 \lam_{1|0,1}=
 \theta_\rvd
-+\theta_{\rvc\rvd}=X_{0,1}\cdot \theta
++\theta_{\rvd\rvc}=X_{0,1}\cdot \theta
 \\
 \lam_{1|1,1}=
 \theta_\rvd
-+\theta_{\rvb\rvd}
-+\theta_{\rvc\rvd}
-+\theta_{\rvb\rvc\rvd}
++\theta_{\rvd\rvb}
++\theta_{\rvd\rvc}
++\theta_{\rvd\rvb\rvc}
 =X_{1,1}\cdot \theta
 \end{array}
 \right.
 \eeq
+Define
 
 \beq
 \lam=
 (\lam_{1|0,0},
 \lam_{1|1,0},
 \lam_{1|0,1},
-\lam_{1|1,1})^T
+\lam_{1|1,1})^T,
+\quad
+\theta =
+(\theta_\rvd, \theta_{\rvd\rvb}, \theta_{\rvd\rvc}, \theta_{\rvd\rvb\rvc})^T
 \eeq
+Then
 
 \beq
 \lam =
@@ -868,18 +920,19 @@ Specifically, for $d=1$, $\lam_{d|b,c}$ equals
 \MM^{-1}\otimes \MM^{-1}}
 \lam
 \eeq
+Thus
 
 \beq
 \left\{
 \begin{array}{l}
 \theta_\rvd= \lam_{1|0,0}
 \\
-\theta_{\rvb\rvd}=-\lam_{1|0,0}+\lam_{1|1,0}
+\theta_{\rvd\rvb}=-\lam_{1|0,0}+\lam_{1|1,0}
 \\
-\theta_{\rvc\rvd}=
+\theta_{\rvd\rvc}=
 -\lam_{1|0,0}+\lam_{1|0,1}
 \\
-\theta_{\rvb\rvc\rvd}
+\theta_{\rvd\rvb\rvc}
 =
 \lam_{1|0,0}
 -\lam_{1|1,0}
@@ -890,14 +943,14 @@ Specifically, for $d=1$, $\lam_{d|b,c}$ equals
 \eeq
 \qed
 
-\subsection{Local partition functions (non-binary nodes)}
+\section{Local partition functions (non-binary nodes)}
 
 So far, we have assumed
 binary (i.e., with two states) nodes
 in our discussion
 of local partition functions.
 Of course, most bnets
-have at least one node that are non-binary,
+have at least one node that is non-binary,
 so it's important
 to generalize
 our theory
@@ -944,7 +997,7 @@ Z_\rvx(a)=
 \frac{1}{\prob{\rvx|pa(\rvx)}{N_\rvx|a}}
 \eeq
 
-Define $LL_{x|a}$ (log-likelyhood) by
+Define $LL_{x|a}$ (log-likelihood) by
 
 \beq
 LL_{x|a}= \ln P(\rvx=x|pa(\rvx)=a)
@@ -965,7 +1018,7 @@ LL_{x|a} + \ln Z_\rvx(a)
 {\prob{\rvx|pa(\rvx)}{N_\rvx|a}}
 \eeq
 
-\subsection{Expected values}
+\section{Expected values}
 
 Suppose we want to evaluate the average
 of a function $f(a,b,c)$ of 3 vertices in a bnet with many more vertices than those 3.
@@ -1048,13 +1101,13 @@ P(a|b,c)= \frac{\phi_{\rva|\rvb,\rvc}(a,b,c)}{Z_0(b,c)}
 where
 
 \beq
-Z_0(b,c)  = \sum_{a}\phi_{\rva|\rvb,\rvc}(a|b,c)
+Z_0(b,c)  = \sum_{a}\phi_{\rva|\rvb,\rvc}(a,b,c)
 \eeq
 Define
 
 \beq
 Z(b,c)  = \sum_{a}
-\phi_{\rva|\rvb,\rvc}(a|b,c)
+\phi_{\rva|\rvb,\rvc}(a,b,c)
 \exp(a J_\rva)
 \eeq
 Then
@@ -1178,33 +1231,76 @@ P(a,b,c)=\sum_{x_{MB(A)}}\sum_{x_{B}}
 \left(\prod_{\rvx\in A \cup MB(A)}P(x|x_{pa(\rvx)})\right)P(x_{B})
 P(x_{C})
 \eeq
-where $B=pa(A)$ and $C=pa(ch(A)-\rva)$
+where $B=pa(A)$ and $C=pa(ch(A))-\rva$
 
 
 \end{enumerate}
 
 
-\subsection{Fisher metric (binary nodes)}
+\section{Fisher metric (binary nodes)}
+
+Differential geometry metrics
+and, in particular, the Fisher information metric,
+are discussed in Chapter \ref{ch-differ-geo} on Differential Geometry, 
+in which are
+a basic ingredient.
+
+In this section,
+we will compute
+the Fisher metric
+for the local FED
+factorization of 
+$\calb$, assuming 
+all its vertices are 
+binary.
+The metric
+for the full bnet
+is diagonal (iff all nodes are binary).
+It can be 
+calculated in pieces,
+one piece for each node,
+and then the pieces can be glued together
+(direct sum of matrices) to obtain the metric
+for the full bnet $\calb$.
+The piece for each
+node $\rvx$
+is a $N_{pa(\rvx)}\times
+N_{pa(\rvx)}$
+ diagonal matrix.
+We begin by considering 
+the pieces for nodes
+$\rva$ (0 parents),
+$\rvb$ (1 parent),
+and 
+$\rvd$ (2 parents).
+Then we will
+write down the metric for
+the full bnet  $\calb$.
+
+
+
 \begin{enumerate}
 \item{\bf vertex $\rva$:}
 \begin{claim}
 
 \beq
-(ds)^2 = VSm(-\theta_\rva)(d\theta_\rva)^2
+(ds_\rva)^2 = VB(-\theta_\rva)(d\theta_\rva)^2
 \eeq
 
 \end{claim}
 \proof
 
-Let
+Define
 
 \beq
 LL_a = \ln P(a|\theta_\rva)
 \eeq
+Then
 
 \beq
 LL_a = a\theta_\rva -\ln Z_\rva
 \eeq
+so
 
 \beq
 \partial_{\theta_\rva}LL_a=
@@ -1220,6 +1316,7 @@ a -(1-Sm(-\theta_\rva))
 =
 -Sm(-\theta_\rva)Sm^C(-\theta_\rva)
 \eeq
+Hence
 
 \beq
 \metric_{\theta_\rva\theta_\rva}=-
@@ -1228,7 +1325,7 @@ Sm(-\theta_\rva)Sm^C(-\theta_\rva)
 \eeq
 
 \beq
-(ds)^2 = VSm(-\theta_\rva)(d\theta_\rva)^2
+(ds_\rva)^2 = VB(-\theta_\rva)(d\theta_\rva)^2
 \eeq
 
 \qed
@@ -1236,6 +1333,8 @@ Sm(-\theta_\rva)Sm^C(-\theta_\rva)
 \item{\bf vertex $\rvb$:}
 
 \begin{claim}
+\label{cl-ds-b}
+
 If
 
 \beq
@@ -1246,15 +1345,15 @@ and
 
 \beq
 V_a = VS(-X_a\cdot \theta)=
-VSm(-\lam_{1|a}),
+VB(-\lam_{1|a}),
 \quad w_a = \prob{\rva}{a}V_a
 \eeq
 then
 
 \beq
-(ds)^2 = (d\theta)^T
+(ds_\rvb)^2 = (d\theta)^T
 \left(
-\sum_a w_a X^a X_a^T
+\sum_a w_a X_a X_a^T
 \right) d\theta
 \eeq
 
@@ -1302,14 +1401,19 @@ then
 %Fisher metric for the $\rva$ vertex,
 %so now let's work on the $2\times 2$ block.
 
-Let
+Define
 
 
 
 \beq
 LL_{b|a}= \ln P(b|a, \theta_\rvb, \theta_{\rva\rvb})
-=b X_a\cdot \theta -\ln Z_\rvb(a)
 \eeq
+so
+
+\beq
+LL_{b|a}=b X_a\cdot \theta -\ln Z_\rvb(a)
+\eeq
+Then
 
 
 \beqa
@@ -1326,10 +1430,8 @@ b -(1-Sm(-X_a\cdot \theta))
 
 \beq
 \boxed{\partial_{\theta_\rvb}^2LL_{b|a}=-Sm(-X_a\cdot \theta)Sm^C(-X_a\cdot \theta)=
--VSm(-X_a\cdot \theta)}
+-VB(-X_a\cdot \theta)}
 \eeq
-where
-
 
 
 \beqa
@@ -1350,7 +1452,7 @@ ab
 \beq
 \boxed{\partial_{\theta_{\rva\rvb}}^2LL_{b|a}
 =
--aVSm(-X_a\cdot \theta)}
+-aVB(-X_a\cdot \theta)}
 \eeq
 
 \beq
@@ -1360,17 +1462,17 @@ LL_{b|a}
 =
 - \underbrace{a^2}
 _a
-VSm(-X_a\cdot \theta)}
+VB(-X_a\cdot \theta)}
 \eeq
 
-Let
+Define
 
 \beq
 V_a = VS(-X_a\cdot \theta)=
-VSm(-\lam_{1|a}),
+VB(-\lam_{1|a}),
 \quad w_a = \prob{\rva}{a}V_a
 \eeq
-
+Then
 
 
 \beq
@@ -1380,6 +1482,7 @@ VSm(-\lam_{1|a}),
 V_0 +
 \prob{\rva}{1}V_1
 \eeq
+
 
 \beq
 \metric_{\theta_{\rva\rvb}\theta_{\rva\rvb}}
@@ -1423,7 +1526,7 @@ w_1
 \eeq
 
 \beq
-(ds)^2 = (d\theta)^T
+(ds_\rvb)^2 = (d\theta)^T
 \left(\sum_a w_a X_a X_a^T
 \right)d\theta
 \eeq
@@ -1432,6 +1535,8 @@ w_1
 \qed
 
 \begin{claim}
+\label{cl-mwm}
+
 Let
 
 \beq
@@ -1511,13 +1616,15 @@ w_0&0
 
 \qed
 
-
+Note that
 
 \beq
 d\lam = \MM d\theta
 \eeq
+Combining the last equation with Claim \ref{cl-ds-b} and Claim \ref{cl-mwm},
+we get
 
-\beq (ds)^2 =
+\beq (ds_\rvb)^2 =
 (d\theta)^T
 \left(
 \sum_a w_a X_a X_a^T
@@ -1526,9 +1633,10 @@ d\theta^T
 \MM^T W \MM d\theta=
 d\lam^T W d\lam
 \eeq
+so
 
 \beq
-(ds)^2 =
+(ds_\rvb)^2 =
 w_0 (d\lam_0)^2
  + w_1 (d\lam_1)
 ^2\eeq
@@ -1537,6 +1645,8 @@ w_0 (d\lam_0)^2
 \hrule{\bf vertex $\rvd$:}
 
 \begin{claim}
+\label{cl-ds-d}
+
 If
 
 \beq
@@ -1550,14 +1660,14 @@ and
 
 
 \beq
-V_{b,c}= VSm(-X_{b,c}\cdot \theta)= VSm(-\lam_{1|b,c}),
+V_{b,c}= VB(-X_{b,c}\cdot \theta)= VB(-\lam_{1|b,c}),
 \quad w_{b,c}= \prob{\rvd|\rvb,\rvc}{1|b,c}
 V_{b,c}
 \eeq
 then
 
 \beq
-(ds)^2 = (d\theta)^T
+(ds_\rvd)^2 = (d\theta)^T
 \left(
 \sum_{b,c} w_{b,c} X_{b,c} X_{b,c}^T
 \right) d\theta
@@ -1566,8 +1676,14 @@ then
 \end{claim}
 \proof
 
+Define
 \beq
-LL_{d|b,c}=\ln P(d|b,c, \theta)=  -\ln Z_\rvd(b,c) + d X_{b,c}\cdot \theta
+LL_{d|b,c}=\ln P(d|b,c, \theta)
+\eeq
+so
+
+\beq
+LL_{d|b,c}=   d X_{b,c}\cdot \theta -\ln Z_\rvd(b,c)
 \eeq
 
 
@@ -1586,13 +1702,14 @@ X_{b,c}\cdot\theta
 &=&
 d- (1-Sm(-X_{b,c}\cdot \theta))
 \eeqa
+so
 
 \beq
-\partial_{\theta_\rvd}^2LL_{d|b,c}=-Sm(-X_{b,c}\cdot \theta)Sm^C(-X_{b,c}\cdot \theta)=-VSm(-X_{b,c}\cdot \theta)
+\partial_{\theta_\rvd}^2LL_{d|b,c}=-Sm(-X_{b,c}\cdot \theta)Sm^C(-X_{b,c}\cdot \theta)=-VB(-X_{b,c}\cdot \theta)
 \eeq
 
 \beqa
-\partial_{\theta_{\rvb\rvd}}
+\partial_{\theta_{\rvd\rvb}}
 LL_{d|b,c}&=&
 db-b\frac
 {
@@ -1607,31 +1724,33 @@ db- b(1-Sm(-X_{b,c}\cdot \theta))
 \eeqa
 
 \beq
-\partial_{\theta_{\rvb\rvd}}^2
+\partial_{\theta_{\rvd\rvb}}^2
 LL_{d|b,c}=
--bVSm(
+-bVB(
 -X_{b,c}\cdot\theta)
 \eeq
 
 \beq
-\partial_{\theta_{\rvc\rvd}}^2
+\partial_{\theta_{\rvd\rvc}}^2
 LL_{d|b,c}=
--cVSm(
+-cVB(
 -X_{b,c}\cdot\theta)
 \eeq
 
 \beq
-\partial_{\theta_{\rvb\rvc\rvd}}^2
+\partial_{\theta_{\rvd\rvb\rvc}}^2
 LL_{d|b,c}=
--bcVSm(
+-bcVB(
 -X_{b,c}\cdot\theta)
 \eeq
+Define
 
 \beq
-V_{b,c}= VSm(-X_{b,c}\cdot \theta)= VSm(-\lam_{1|b,c}),
+V_{b,c}= VB(-X_{b,c}\cdot \theta)= VB(-\lam_{1|b,c}),
 \quad w_{b,c}= \prob{\rvd|\rvb,\rvc}{1|b,c}
 V_{b,c}
 \eeq
+Then
 
 \beq
 \metric_{\theta,\theta}
@@ -1654,7 +1773,7 @@ V_{b,c}
 \eeq
 
 \beq
-(ds)^2 = (d\theta)^T
+(ds_\rvd)^2 = (d\theta)^T
 \left(\sum_{b,c} w_{b,c} X_{b,c} X_{b,c}^T
 \right)d\theta
 \eeq
@@ -1665,6 +1784,8 @@ V_{b,c}
 
 
 \begin{claim}
+\label{cl-m2-w-m2}
+
 Let
 
 \beq
@@ -1781,23 +1902,32 @@ w_{1,1}
 \eeqa
 \qed
 
-
+Define
 \beq
 \MM_2 = \MM\otimes \MM
 \eeq
+Note that
 
 \beq
 d\lam = \MM_2 d\theta
 \eeq
+Combining the
+last equation with 
+Claim \ref{cl-ds-d}
+and Claim \ref{cl-m2-w-m2}, we get
 
-\beq (ds)^2 =
+\beq (ds_\rvd)^2 =
+(d\theta)^T
+\left(
+\sum_{b,c} w_{b,c} X_{b,c} X_{b,c}^T
+\right) d\theta=
 d\theta^T
 \MM^T_2 W \MM_2 d\theta=
 d\lam^T W d\lam
 \eeq
 
 \beq
-(ds)^2 = \sum_{b,c}
+(ds_\rvd)^2 = \sum_{b,c}
 w_{b,c} (d\lam_{b,c})^2
 \eeq
 \end{enumerate}
@@ -1825,17 +1955,17 @@ define
 where
 
 \beqa
-w_{\rva}&=& VSm(-\lam_{\rva})
+w_{\rva}&=& VB(-\lam_{\rva})
 \\
-w_{\rvb|a}&=& P(a)VSm(-\lam_{\rvb|a})
+w_{\rvb|a}&=& P(a)VB(-\lam_{\rvb|a})
 \\
-w_{\rvc|a}&=& P(a)VSm(-\lam_{\rvc|a})
+w_{\rvc|a}&=& P(a)VB(-\lam_{\rvc|a})
 \\
-w_{\rvd|bc}&=& P(b,c)VSm(-\lam_{\rvd|bc})
+w_{\rvd|bc}&=& P(b,c)VB(-\lam_{\rvd|bc})
 \\
-w_{\rve|d}&=& P(d)VSm(-\lam_{\rve|d})
+w_{\rve|d}&=& P(d)VB(-\lam_{\rve|d})
 \\
-w_{\rvf|ce}&=& P(b,c)VSm(-\lam_{\rvf|ce})\eeqa
+w_{\rvf|ce}&=& P(b,c)VB(-\lam_{\rvf|ce})\eeqa
 If we also define as usual
 
 \beq
@@ -1985,7 +2115,7 @@ so
 \beq
 \frac{dP_{1|a}}{d\lam_a}
 =
-Sm(-\lam)Sm^C(-\lam)=
+Sm(-\lam_a)Sm^C(-\lam_a)=
  P_{1|a}  P_{0|a}
 \eeq
 Hence
@@ -2025,7 +2155,46 @@ d\lam_a
 \qed
 
 
-\subsection{Fisher metric (non-binary nodes)}
+\section{Fisher metric (non-binary nodes)}
+
+In this section,
+we will generalize the metric found 
+in the previous
+section to the 
+case where some nodes
+many be non-binary. We will compute
+the Fisher metric
+for the local FED
+factorization of 
+$\calb$, 
+without assuming 
+all its vertices are 
+binary.
+The metric
+for the full bnet
+is block diagonal (diagonal iff all nodes are binary).
+It can be 
+calculated in pieces,
+one piece for each node,
+and then the pieces can be glued together
+(direct sum of matrices) to obtain the metric
+for the full bnet $\calb$.
+The piece for each
+node $\rvx$
+is a 
+block diagonal matrix with $N_{pa(\rvx)}$
+blocks of size 
+$\men{val}(\rvx)\times \men{val}(\rvx)$.
+We begin by considering 
+the pieces for nodes
+$\rva$ (0 parents),
+$\rvb$ (1 parent),
+and 
+$\rvd$ (2 parents).
+Then we will
+write down the metric for
+the full bnet  $\calb$.
+
 
 
 
@@ -2035,37 +2204,69 @@ d\lam_a
 (ds)^2 =
 \sum_{\rvx\in nds(\calb)}\sum_{a\in pa(\rvx)}P(a)\sum_{x_1\in \men{val}(\rvx)}
 \sum_{x_2\in \men{val}(\rvx)}
-(P_{x_1|a}\delta_{x_1}^{x_2}
--P_{x_2|a}P_{x_1|a}
-)d\prlam{\rvx|pa(\rvx)}{x_1|a}d\prlam{\rvx|pa(\rvx)}{x_2|a}
+\av{\delta^\rvx_{x_1},
+\delta^\rvx_{x_2}}_{|a}d\lam_{x_1|a}d\lam_{x_2|a}
 \eeq
+where
+
+\beq
+\av{\delta^\rvx_{x_1},
+\delta^\rvx_{x_2}}_{|a}=
+P_{x_1|a}\delta_{x_1}^{x_2}
+-P_{x_2|a}P_{x_1|a}
+\eeq
+
 
 \end{claim}
 \proof
 
+Define
 
 \beq
-LL_{x'|a}=
+P(x|pa(\rvx)= a)=
+\frac{e^{\lam_{x|a}}}
+{Z(a)}
+\eeq
+with $\lam_{N_\rvx|a}=0$. Then
+
+\beq
+Z(a) =\sum_{x\in val(\rvx)}
+e^{\lam_{x|a}}
+= 1+
 \sum_{x\in \men{val}(\rvx)}
-\prlam{\rvx|pa(\rvx)}{x|a}
-\delta_x^{x'}
+e^{\lam_{x|a}}
+\eeq
+Define
+
+
+\beq
+LL_{x|a}=
+\lam_{x|a}
 -\ln Z_\rvx(a)
 \eeq
+Then
 
 \beq
 \pder{LL_{x|a}}
-{\prlam{\rvx|pa(\rvx)}{x'|a}}
+{\lam_{x'|a}}
 =\delta_x^{x'}-
-\frac{\prlam{\rvx|pa(\rvx)}{x|a}}
+\frac{\lam_{x'|a}}
 {Z_\rvx(a)}=
 \delta^x_{x'}-
-\prob{\rvx|pa(\rvx)}{x'|a}
+\underbrace
+{\prob{\rvx|pa(\rvx)}{x'|a}}_{
+\text{abbreviate }P_{x'|a}}
 \eeq
+Note that
 
 \beqa
+\av{\delta^\rvx_{x_1},
+\delta^\rvx_{x_2}}
+&=&
 \sum_x P_x
 ( \delta_{x_1}^x-P_{x_1})
-( \delta_{x_2}^x-P_{x_2}) &=&
+( \delta_{x_2}^x-P_{x_2})
+\\ &=&
 P_{x_1}\delta_{x_1}^{x_2}
 - P_{x_2}P_{x_1}
 - P_{x_2}P_{x_1} +P_{x_2}P_{x_1}
@@ -2075,6 +2276,7 @@ P_{x_1}\delta_{x_1}^{x_2}
 -P_{x_2}P_{x_1}
 \label{eq-av-variance}
 \eeqa
+Thus
 
 \beqa
 \metric_{\lam, \lam}^\rvx
@@ -2082,20 +2284,18 @@ P_{x_1}\delta_{x_1}^{x_2}
 \sum_a \prob{pa(\rvx)}{a}
 E_{\rvx|a}\left[
 \pder{LL_{x|a}}
-{\prlam{\rvx|pa(\rvx)}{x_1|a}}
+{\prlam{}{x_1|a}}
 \pder{LL_{x|a}}
-{\prlam{\rvx|pa(\rvx)}{x_2|a}}
+{\prlam{}{x_2|a}}
 \right]
 \\
 &=&
 \sum_a \prob{pa(\rvx)}{a}
 E_{\rvx|a}\left[
 (\delta^x_{x_1}-
-\underbrace{\prob{\rvx|pa(\rvx)}{x_1|a}}_{P_{x_1|a}})
+P_{x_1|a})
 (\delta^x_{x_2}-
-\underbrace{\prob{\rvx|pa(\rvx)}{x_2|a}}
-_{P_{x_2|a}}
-)
+P_{x_2|a})
 \right]
 \\
 \\
@@ -2106,10 +2306,17 @@ _{P_{x_2|a}}
 ) \quad (\text{by equation \ref{eq-av-variance}})
 \eeqa
 
-
+So far, we've calculated the
+matrix block contributed
+to the metric by
+a single node $\rvx$.
+The metric
+for the full bnet $\calb$
+is the direct sum 
+of those blocks.
 
 \beq
-\metric_{\lam,\lam}=
+\metric_{\lam,\lam}(\calb)=
 diag(\metric^\rva, \metric^\rvb, \metric^\rvc,
 \metric^\rvd, \metric^\rvf)
 \eeq
@@ -2127,23 +2334,24 @@ is useful in finding
 the inverse $\metric^{\lam\lam}$
 of $\metric_{\lam\lam}$.
 \begin{claim}
-Suppose $p_1 + p_2 + \ldots p_n=1$ and we designate $n$ the reference state.
+\label{cl-inv-cov-mat}
+Suppose $p_1 + p_2 + \ldots p_N=1$ and we designate $N$ the reference state.
 Let
 
 \beq
 p=\begin{pmatrix}
-p_1 \\p_2 \\\vdots \\p_{n-1}
+p_1 \\p_2 \\\vdots \\p_{N-1}
 \end{pmatrix}
 ,\quad
 u = \begin{pmatrix}
 1 \\1 \\ \vdots \\1
-\end{pmatrix}\quad \text{($n-1$ component column vectors)}
+\end{pmatrix}\quad \text{($N-1$ component column vectors)}
 \eeq
 Then
 
 \beq
 (diag(p_i)- pp^T)\left
-(diag\left(\frac{1}{p_i}\right)+ \frac{1}{p_n}u u^T
+(diag\left(\frac{1}{p_i}\right)+ \frac{1}{p_N}u u^T
 \right)=I
 \eeq
 
@@ -2157,10 +2365,10 @@ Then
 
 
 \beq
-(diag(p_i)- pp^T) \frac{1}{p_n}uu^T=
-\frac{1}{p_n}
+(diag(p_i)- pp^T) \frac{1}{p_N}uu^T=
+\frac{1}{p_N}
 (p u^T-pu^T\underbrace
-{(u^Tp)}_{1-p_n})=pu^T
+{(u^Tp)}_{1-p_N})=pu^T
 \eeq
 Adding the right sides of
 the last 2 equation gives 1.
@@ -2168,6 +2376,7 @@ the last 2 equation gives 1.
 
 \qed
 
+Note that
 \beqa
 \av{\delta^\rvx_{x_1}, \delta^\rvx_{x_2}}
 &=&
@@ -2178,8 +2387,8 @@ E[\delta^\rvx_{x_2}]
 \\
 &=&
 \sum_x P(x)
-\delta^\rvx_{x_1}
- \delta^\rvx_{x_2}
+\delta^x_{x_1}
+ \delta^x_{x_2}
 -
 P(x_1)P(x_2)
 \\
@@ -2187,12 +2396,14 @@ P(x_1)P(x_2)
 P(x_1) \delta_{x_1}^{x_2}-
 P(x_1)P(x_2)
 \eeqa
+Define
 
 \beq
 C_{\rvb|a}(b_1, b_2) = \av{\delta^\rvb_{b_1}, \delta^\rvb_{b_2}}_{|a}=
 P_{b_1|a}\delta_{b_1}^{b_2}-
 P_{b_1|a}P_{b_2|a}
 \eeq
+and
 
 %\beq
 %C_{\rvf|c,e}(f_1, f_2) = \av{\delta^\rvf_{f_1}, \delta^\rvf_{f_2}}_{|c,e}=
@@ -2206,11 +2417,13 @@ P_{b_1|a}P_{b_2|a}
 \eeq
 $C_{\rvb|a}$ is an $\men{val}(\rvb)
 \times \men{val}(\rvb)$ symmetric matrix.
-To find it square root, diagonalize it
+To find its square root, diagonalize it
 and take the square root
 of its eigenvalues. Since it is
 real Hermitian, it can always be diagonalized. It can also be shown that
 its eigenvalues are non-negative.
+Hence, the following matrix is
+well defined
 
 \beq
 (\elli{\rvb|a})^{-1}=
@@ -2219,21 +2432,31 @@ its eigenvalues are non-negative.
 \frac{1}{\sqrt{P(a)}}
 [C_{\rvb|a}^{-1}]^{\frac{1}{2}}
 \eeq
+The inverse 
+$C_{\rvb|a}^{-1}$
+can be computed
+using Claim \ref{cl-inv-cov-mat}.
 
-
+Now define the covector dual tangent vector and 
+tangent vector bases 
+of our manifold by
 \beq
 \boxed
 {\wul{\chi^{\rvb|a}(b)}=
 \elli{\rvb|a}(b, b')
 \wul{d\lam^{\rvb|a}(b')}}
 \eeq
-
+and
 
 \beq
 \boxed{\vece_{\rvb|a'}(b')=
 [\elli{\rvb|a'}]^{-1}(b',b'')
 \vecpder{\lam^{\rvb|a'}(b'')}}
 \eeq
+where there is implicit
+sums over repeated $b$ indices.
+These vectors and 
+covectors satisfy
 
 \beq
 \wul{\chi^{\rvb|a}(b)}(
@@ -2245,20 +2468,21 @@ its eigenvalues are non-negative.
 
 
 
+%
+%\beq
+%\elli{\rvf|c,e}(f, f')=
+%\sqrt{P(c,e)}
+%[C_{\rvf|c,e}]^{\frac{1}{2}}(f, f')
+%\eeq
+%
+%\beq
+%\wul{\chi^{\rvf|c,e}(f)}=
+%\elli{\rvf|c,e}(f, f') \wul{d\lam^{\rvf|c,e}(f')}
+%\eeq
 
+Finally
 \beq
-\elli{\rvf|c,e}(f, f')=
-\sqrt{P(c,e)}
-[C_{\rvf|c,e}]^{\frac{1}{2}}(f, f')
-\eeq
-
-\beq
-\wul{\chi^{\rvf|c,e}(f)}=
-\elli{\rvf|c,e}(f, f') \wul{d\lam^{\rvf|c,e}(f')}
-\eeq
-
-\beq
-(ds)^2 = \sum_{\rvx\in nds(\calb)}
+(ds(\calb))^2 = \sum_{\rvx\in nds(\calb)}
 \sum_{a\in pa(\rvx)}
 \sum_{x\in \men{val}(\rvx)}
 \chi^{\rvx|a}(x)
@@ -2321,9 +2545,10 @@ P(a)\sum_{x\in {val}(\rvx)}
 subject to
 
 \beq
-\underbrace{\sum_{x\in val(\rvx)}P_{x|a}
-=1}_
-{\sum_{x\in val(\rvx)} (\cala_{x|a})^2=1}
+\sum_{x\in val(\rvx)}
+\underbrace{P_{x|a}
+}_
+{ \cala_{x|a}^2}=1
 \eeq
  for all
 $a\in val(pa(\rvx))$
@@ -2432,806 +2657,4 @@ so
 
 \qed
 
-\subsection{Connection 1-forms}
-
-
-\begin{table}[h!]
-\centering
-\begin{tabular}{l|l|l|l|l|l|l|}
-\hline
-\multicolumn{1}{|l|}{} & \cellcolor[HTML]{FFCCC9}$\rva$ & \cellcolor[HTML]{FFCCC9}$\rvb|a$ & \cellcolor[HTML]{FFCCC9}$\rvc|a$ & \cellcolor[HTML]{FFCCC9}$\rvd|b,c$ & \cellcolor[HTML]{FFCCC9}$\rve|d$ & \cellcolor[HTML]{FFCCC9}$\rvf|c,e$ \\ \hline
-\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rva$} & 0 &  &  &  &  &  \\ \hline
-\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rvb|a$} &  & $0^{2\times 2}$ & $0^ {2\times 2}$ &  &  &  \\ \hline
-\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rvc|a$} &  & $0^{2\times 2}$ & $0^{2\times 2}$ &  &  &  \\ \hline
-\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rvd|b,c$} &  &  &  & $0^{4\times 4}$ &  &  \\ \hline
-\multicolumn{1}{|l|}{\cellcolor[HTML]{9AFF99}$\rve|d$} &  &  &  &  & $0^{2\times 2}$ &  \\ \hline
-\cellcolor[HTML]{9AFF99}$\rvf|c,e$ &  &  &  &  &  & $0^{4\times 4}$ \\ \cline{2-7}
-\end{tabular}
-\caption{xx}
-\label{tab-zero-connection--6vertex-eg}
-\end{table}
-
-
-
-Metric compatibility gives
-
-\beq
-\wul{\omega\indices{^i_j}}=-\wul{\omega\indices{^j_i}}
-\eeq
-
-\begin{claim}(Connection 1-forms for curvilinear coordinates)
-
-If
-
-\beq
-\wul{\chi^i}= \elli{i}\wul{d\lam^i}
-,\quad \vece_i = \frac{1}{\elli{i}}
-\vecpder{\lam^i}
-\eeq
-and
-
-\beq
-(ds)^2 =\sum_i
-(\elli{i}d\lam^i)^2= \sum_i (\chi^i)^2
-\eeq
-then
-
-\beq
-\wul{\omega\indices{^i_j}}=
-\frac{1}{\elli{j
-}}
-\pder{\ln \elli{i}}
-{\lam^j}\wul{\chi^i}
-- (i\swap j)
-\eeq
-for $i\neq j$
-\end{claim}
-\proof
-
-Cartan's first structure
-equation
-
-\beq
-\wul{d\chi^i}+
-\wul{\omega\indices{^i_j}}\wedge
-\wul{\chi^j}=0
-\eeq
-
-\beqa
-\wul{d\chi^i}&=&
-d(\elli{i} \wul{d\lam^i})
-\\
-&=&
-\wul{d\elli{i}}
-\wedge \wul{d\lam^i}
-\\
-&=&
-\pder{\elli{i}}
-{\lam^k}
-\wul{d\lam^k}
-\wedge \wul{d\lam^i}
-\\
-&=&
-\frac{1}{\elli{k}}
-\pder{\ln\elli{i}}
-{\lam^k}
-\wul{\chi^k}
-\wedge \wul{\chi^i}
-\eeqa
-
-\qed
-
-\beq
-\elli{i}= \sqrt{w_i}
-\eeq
-
-\beq
-VSm(x) = Sm(x)(1-Sm(x))=
-Sm(x)Sm^C(x)
-\eeq
-
-\beqa
-w_{\rva}&=& VSm(-\lam_{\rva})
-\\
-w_{\rvb|a}&=& P(a)VSm(-\lam_{\rvb|a})
-\\
-w_{\rvc|a}&=& P(a)VSm(-\lam_{\rvc|a})
-\\
-w_{\rvd|bc}&=& P(b,c)VSm(-\lam_{\rvd|bc})
-\\
-w_{\rve|d}&=& P(d)VSm(-\lam_{\rve|d})
-\\
-w_{\rvf|ce}&=& P(b,c)VSm(-\lam_{\rvf|ce})\eeqa
-
-\subsubsection{example}
-
-Example, $\rvf-\rvb$ connection 1-form
-
-$\rvs\rarrow \rvb$, $\rvt\rarrow \rvf$
-\beq
-\metric_{\lam_{\rvb|a}, \lam_{\rvb|a}}=
-[\elli{\rvb|a}]^2,\quad
-\wul{\chi^{\rvb|a}}=
-\elli{\rvb|a}\wul{d\lam_{\rvb|a}}
-\eeq
-
-\beq
-\metric_{\lam_{\rvf|c,e}, \lam_{\rvf|c,e}}=
-[\elli{\rvf|c,e}]^2
-,\quad
-\wul{\chi^{\rvf|c,e}}=
-\elli{\rvf|c,e}\wul{d\lam_{\rvf|c,e}}
-\eeq
-
-\beq
-\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}=
-\frac{1}{\elli{\rvb|a}}
-\pder{\elli{\rvf|c,e}}
-{\lam_{\rvb|a}}
-\wul{\chi^{\rvf|c,e}}
-- (\rvf|c,e\swap \rvb|a)
-\eeq
-The second term is zero
-because, by causality,
-$\pder{\elli{\rva|b}}
-{\lam_{\rvf|c,e}}=0$.
-We are assuming
-$\rvb$ is an ancestor of $\rvf$.
-
-Now inserting
-the definition of $\elli{\rvf|c,e}$,
-we get
-
-\beq
-\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}=
-\frac{1}{\elli{\rvb|a}}
-\pder{\ln P^{\frac{1}{2}}(c,e)}
-{\lam_{\rvb|a}}
-\wul{\chi^{\rvf|c,e}}
-\eeq
-
-\beq
-P(c,e)=\sum_{a,b,d}
-P(e|d)P(d|b,c)
-P(c|a)P(b|a)P(a)
-\eeq
-
-\beq
-\pder{\ln P(c,e)}
-{\lam_{\rvb|a}}
-=
-\frac{1}{P(c,e)}
-\sum_{a',b,d}
-P(e|d)P(d|b,c)
-P(c|a')
-\pder{P(b|a')}{
-\lam_{\rvb|a}
-}
-P(a')
-\eeq
-
-
-\beq
-P(b|a')=
-\frac{e^{b\lam_{\rvb|a'}}}
-{1+e^{\lam_{\rvb|a'}}},
-\quad \ln P(b|a')= b\lam_{\rvb|a'}
--\ln Z
-\eeq
-try to express everything
-using probabilities. Don't
-use $Sc()$ functions until necessary, because
-they hide probabilities.
-
-\beq
-\partial_{\lam_{\rvb|a}}
-\ln P(b|a')= \delta_a^{a'}
-\left(
-b -\frac{e^\lam_{\rvb|a}}{Z}
-\right)=
-\delta_a^{a'}
-\left(
-b -\prob{\rvb|\rva}{1|a}
-\right)
-\eeq
-
-\beqa
-\sum_d P(e|d)P(d|b,c)
-&=&
-\sum_d P(e|d, b, c)P(d|b,c) \quad \text{(this follows from bnet)}
-\\
-&=&
-\sum_d P(e, d|b, c)
-\\
-&=&
-P(e|b,c)
-\eeqa
-
-
-\beqa
-\pder{\ln P(c,e)}
-{\lam_{\rvb|a}}
-&=&
-\frac{P(c,a)}{P(c,e)}
-\sum_b P(e|b,c)P(b|a)(b-\prob{\rvb|\rva}{1|a})
-\\
-&=&
-\frac{1}{P(c,e)}
-\sum_b P(e, b, c, a)(b-\prob{\rvb|\rva}{1|a})
-\\
-&=&
-\sum_{b} P(b, a|c,e)(b-\prob{\rvb|\rva}{1|a})
-\\
-&=&
-\prob{\rvb,\rva|\rvc,\rve}{1,a|c,e}-P( a|c,e)\prob{\rvb|\rva}{1|a}
-\\
-&=&
-P( a|c,e)
-[\prob{\rvb|\rva,\rvc,\rve}{1|a,c,e}-\prob{\rvb|\rva}{1|a}]
-\eeqa
-
-\begin{align}
-\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}}&=
-P( a|c,e)
-[\prob{\rvb|\rva,\rvc,\rve}{1|a,c,e}-\prob{\rvb|\rva}{1|a}]
-\frac{\wul{\chi^{\rvf|c,e}}}{2\elli{\rvb|a}}
-\\
-&=
-\bcen
-\xymatrix{
-a
-\\
-c,e\ar[u]
-}
-\ecen
-\left(
-\bcen
-\xymatrix{
-b=1
-&a\ar[l]
-\\
-&c,e\ar[lu]
-}
-\ecen
--
-\bcen
-\xymatrix{
-b=1
-&a\ar[l]
-\\
-&
-}
-\ecen
-\right)
-\frac{\wul{\chi^{\rvf|c,e}}}{2\elli{\rvb|a}}
-\end{align}
-
-\subsubsection{proof}
-
-$s=source$, $target$
-If $\rvs$ is upstream of $\rvt$ (i.e., $\rvs $ is an ancestor of $\rvt$)
-
-\begin{claim}
-\begin{align}
-\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}
-_{\rvs|x_{pa(\rvs)}}
-}
-}
-&=
-P(x_{pa(\rvs)}|x_{pa(\rvt)})
-\left(
-\prob{\rvs|pa(\rvs),pa(\rvt)}{1|
-x_{pa(\rvs)},  x_{pa(\rvt)} }
--
-\prob{\rvs|pa(\rvs)}{1|
-x_{pa(\rvs)}}
-\right)
-\frac{\wul{\chi^{\rvt|x_{pa(\rvt)}}}}{2\sqrt{w_{\rvs|pa(\rvs)}}}
-\\
-&=
-\bcen
-\xymatrix{
-x_{pa(\rvs)}
-\\
-x_{pa(\rvx)}\ar[u]
-}
-\ecen
-\left(
-\bcen
-\xymatrix{
-s=1
-&x_{pa(\rvs)}\ar[l]
-\\
-&x_{pa(\rvx)}\ar[lu]
-}
-\ecen
--
-\bcen
-\xymatrix{
-s=1
-&x_{pa(\rvs)}\ar[l]
-\\
-&
-}
-\ecen
-\right)
-\frac{\wul{\chi^{\rvt|x_{pa(\rvt)}}}}{2\sqrt{w_{\rvs|pa(\rvs)}}}
-\end{align}
-\end{claim}
-\proof
-
-Example, $\rvt-\rvs$ connection 1-form
-
-
-\beq
-\metric_{\lam_{\rvs|x_{pa(\rvs)}}, \lam_{\rvs|x_{pa(\rvs)}}}=
-[\elli{\rvs|x_{pa(\rvs)}}]^2,\quad
-\wul{\chi^{\rvs|x_{pa(\rvs)}}}=
-\elli{\rvs|x_{pa(\rvs)}}\wul{d\lam_{\rvs|x_{pa(\rvs)}}}
-\eeq
-
-\beq
-\metric_{\lam_{\rvt|x_{pa(\rvt)}}, \lam_{\rvt|x_{pa(\rvt)}}}=
-[\elli{\rvt|x_{pa(\rvt)}}]^2
-,\quad
-\wul{\chi^{\rvt|x_{pa(\rvt)}}}=
-\elli{\rvt|x_{pa(\rvt)}}\wul{d\lam_{\rvt|x_{pa(\rvt)}}}
-\eeq
-
-\beq
-\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}}=
-\frac{1}{\elli{\rvs|x_{pa(\rvs)}}}
-\pder{\elli{\rvt|x_{pa(\rvt)}}}
-{\lam_{\rvs|x_{pa(\rvs)}}}
-\wul{\chi^{\rvt|x_{pa(\rvt)}}}
-- (\rvt|x_{pa(\rvt)}\swap \rvs|x_{pa(\rvs)})
-\eeq
-The second term is zero
-because, by causality,
-$\pder{\elli{pa(\rvs)|s}}
-{\lam_{\rvt|x_{pa(\rvt)}}}=0$.
-We are assuming
-$\rvs$ is an ancestor of $\rvt$.
-
-Now inserting
-the definition of $\elli{\rvt|x_{pa(\rvt)}}$,
-we get
-
-\beq
-\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}}=
-\frac{1}{\elli{\rvs|x_{pa(\rvs)}}}
-\pder{\ln P^{\frac{1}{2}}(x_{pa(\rvt)})}
-{\lam_{\rvs|x_{pa(\rvs)}}}
-\wul{\chi^{\rvt|x_{pa(\rvt)}}}
-\eeq
-
-\beq
-P(x_{pa(\rvt)})=\sum_{s,x_{pa(\rvs)}'}
-P(x_{pa(\rvt)}|s, x_{pa(\rvs)}')
-P(s|x_{pa(\rvs)}')
-P(x_{pa(\rvs)}')
-\eeq
-
-\beq
-\pder{\ln P(x_{pa(\rvt)})}
-{\lam_{\rvs|x_{pa(\rvs)}}}
-=
-\frac{1}{P(x_{pa(\rvt)})}
-\sum_{s,x_{pa(\rvs)}'}
-P(x_{pa(\rvt)}|s, x_{pa(\rvs)}')
-\pder{P(s|x_{pa(\rvs)}')}{
-\lam_{\rvs|x_{pa(\rvs)}}
-}
-P(x_{pa(\rvs)}')
-\eeq
-
-
-\beq
-P(s|x_{pa(\rvs)}')=
-\frac{e^{s\lam_{\rvs|x_{pa(\rvs)}'}}}
-{1+e^{\lam_{\rvs|x_{pa(\rvs)}'}}},
-\quad \ln P(s|x_{pa(\rvs)}')= s\lam_{\rvs|x_{pa(\rvs)}'}
--\ln Z
-\eeq
-try to express everything
-using probabilities. Don't
-use $Sc()$ functions until necessary, because
-they hide probabilities.
-
-\beq
-\partial_{\lam_{\rvs|x_{pa(\rvs)}}}
-\ln P(s|x_{pa(\rvs)}')= \delta_{x_{pa(\rvs)}}^{x_{pa(\rvs)}'}
-\left(
-s -\frac{e^\lam_{\rvs|x_{pa(\rvs)}}}{Z}
-\right)=
-\delta_{x_{pa(\rvs)}}^{{x_{pa(\rvs)}}'}
-\left(
-s -\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}
-\right)
-\eeq
-
-
-
-\begin{align}
-\pder{\ln P(x_{pa(\rvt)})}
-{\lam_{\rvs|x_{pa(\rvs)}}}
-&=
-\frac{1}{P(x_{pa(\rvt)})}
-\sum_s
-P(x_{pa(\rvt)}|s, x_{pa(\rvs)}) P(x_{pa(\rvs)})
-P(s|x_{pa(\rvs)})
-(s-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}})
-\\
-&=
-\frac{1}{P(x_{pa(\rvt)})}
-\sum_s P(s ,{x_{pa(\rvs)}},
-x_{pa(\rvt)}) (s-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}})
-\\
-&=
-\sum_s P(s, {x_{pa(\rvs)}}|x_{pa(\rvt)})(s-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}})
-\\
-&=
-\prob{\rvs,pa(\rvs)|pa(\rvt)}{1,{x_{pa(\rvs)}}|x_{pa(\rvt)}}-P( {x_{pa(\rvs)}}|x_{pa(\rvt)})\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}
-\\
-&=
-P( {x_{pa(\rvs)}}|x_{pa(\rvt)})
-[\prob{\rvs|pa(\rvs),pa(\rvt)}{1|x_{pa(\rvs)},x_{pa(\rvt)}}-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}]
-\end{align}
-
-\beq
-\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}}=
-P( {x_{pa(\rvs)}}|x_{pa(\rvt)})
-[\prob{\rvs|pa(\rvs),pa(\rvt)}{1|x_{pa(\rvs)},x_{pa(\rvt)}}-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}]
-\frac{\wul{\chi^{\rvt|x_{pa(\rvt)}}}}{2\elli{\rvs|x_{pa(\rvs)}}}
-\eeq
-
-\qed
-
-Note that, as $\rvs$ and $\rvt$ \qt{grow farther apart},
-
-\beq
-\prob{\rvs|pa(\rvs),pa(\rvt)}{1|x_{pa(\rvs)},x_{pa(\rvt)}}
-\rarrow
-\prob{\rvs|pa(\rvs)}{1|x_{pa(\rvs)}}
-\eeq
-so
-
-\beq
-\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}}
-\rarrow 0
-\eeq
-
-
-
-Cartan's first structure equation
-
-
-\beq
-\wul{d\chi^i}
-+
-\wul{\omega\indices{^i_j}}
-\wedge
-\wul{\chi^j}=0
-\eeq
-
-metric compatibility
-implies
-
-\beq
-\wul{\omega\indices{^i_j}}=-
-\wul{\omega\indices{^j_i}}
-\eeq
-
-\begin{claim}
-
-\beq
-\wul{d_\rvb\chi^{\rvf|c,e}}
-(f)=
-\frac{1}{2}\vece_{\rvb|a}(b)\left[
-\ln P(c,e)
-\right]
-\underbrace{\wul{\chi^{\rvb|a}(b)}
-\wedge
-\wul{\chi^{\rvf|c,e}(f)}}_{
--\wul{\chi^{\rvf|c,e}(f)}
-\wedge
-\wul{\chi^{\rvb|a}(b)}
-}
-\eeq
-
-\end{claim}
-\proof
-\beq
-\ln \elli{\rvf|c,e} =
-\frac{1}{2}\ln P(c,e)
-+\frac{1}{2}
-\ln C_{\rvf|c,e}
-\eeq
-
-\beq
-\pder{C_{\rvf|c,e}}
-{\lam^{\rvb|a}(b)}=0
-\eeq
-
-\beq
-\pder{\elli{\rvf|c,e}}
-{\lam^{\rvb|a}(b)}=
-\frac{1}{2}
-\pder{\ln P(c,e)}
-{\lam^{\rvb|a}(b)}
-\elli{\rvf|c,e}
-\eeq
-
-\beqa
-\wul{d_\rvb\chi^{\rvf|c,e}}
-(f)&=&
-\wul{d_\rvb\elli{\rvf|c,e}(f, f')}
-\wedge
-\wul{d\lam^{\rvf|c,e}(f')}
-\\
-&=&
-\frac{1}{2}
-\pder{\ln P(c,e)}
-{\lam^{\rvb|a}(b)}
-\wul{d\lam^{\rvb|a}(b)}\elli{\rvf|c,e}(f,f')
-\wedge
-\wul{d\lam^{\rvf|c,e}(f')}
-\\
-&=&
-\frac{1}{2}
-\pder{\ln P(c,e)}
-{\lam^{\rvb|a}(b)}
-\wul{d\lam^{\rvb|a}(b)}
-\wedge
-\underbrace
-{\elli{\rvf|c,e}(f,f')
-\wul{d\lam^{\rvf|c,e}(f')}}_
-{\wul{\chi^{\rvf|c,e}(f)}}
-\\
-&=&
-\frac{1}{2}
-[\elli{\rvb|a}]^{-1}(b,b')
-\pder{\ln P(c,e)}
-{\lam^{\rvb|a}(b')}
-\elli{\rvb|a}(b,b'')
-\wul{d\lam^{\rvb|a}(b'')}
-\wedge
-\wul{\chi^{\rvf|c,e}(f)}
-\\
-&=&
-\frac{1}{2}\vece_{\rvb|a}(b)\left[
-\ln P(c,e)
-\right]
-\wul{\chi^{\rvb|a}(b)}
-\wedge
-\wul{\chi^{\rvf|c,e}(f)}
-\eeqa
-\qed
-
-\begin{claim}
-
-\beq
-\boxed{\pder{\ln P(c,e)}{
-\lam^{\rvb|a}(b)
-}=
-P(a|c,e)
-\left[P(b|a,c,e)-P(b|a)
-\right]}
-\eeq
-
-\end{claim}
-\proof
-
-\beqa
-P(c,e)&=&
-\sum_{a,b,d}
-P(e|d)P(d|b,c)
-P(c|a)P(b|a)P(a)
-\\
-&=&
-\sum_{a,b}P(c,e|a,b)P(b|a)P(a)
-\eeqa
-
-\beq
-P(c,e|a,b)=
-\sum_d P(e|d)P(d|b,c)
-P(c|a)
-\eeq
-
-\beq
-P(b|a) =
-\frac{\exp(\lam^{\rvb|a}(b))}{Z^\rvb(a)}
-\eeq
-
-\beq
-Z^\rvb(a)=
-1+
-\sum_{b\in \men{val}(\rvb)}\exp(\lam^{\rvb|a}(b))
-\eeq
-
-\beq
-P(N_\rvb|a)= \frac{1}{Z_\rvb(a)}
-\eeq
-
-\beq
-\pder{\ln P(b|a)}{
-\lam^{\rvb|a'}(b')
-}=
-(\delta_b^{b'}
--P(b'|a))\delta_a^{a'}
-\eeq
-
-\begin{align}
-\pder{P(c,e)}{
-\lam^{\rvb|a}(b)
-}
-&=
-\sum_{a_1,b_1}P(c,e|a_1,b_1)
-\pder{P(b_1|a_1)}{
-\lam^{\rvb|a_1}(b_1)
-}
-P(a_1)
-\\
-&=
-\sum_{a_1,b_1}P(c,e|a_1,b_1)
-(\delta_b^{b_1}
--P(b|a))P(b_1|a_1)\delta_a^{a_1}
-P(a_1)
-\\
-&=
-P(c,e|b,a)P(b,a)
--
-\sum_{b_1}P(c,e|a,b_1)P(b|a)P(b_1|a)P(a)
-\\
-&=
-P(a,b)
-\left[P(c,e|a,b)-
-\sum_{b_1}
-P(c,e|a,b_1)
-P(b_1|a)\right]
-\\
-&=
-P(a,b,c,e)-P(b|a)P(c,e,a)
-\\
-&=
-P(a|c,e)
-\left[P(b|a,c,e)-P(b|a)
-\right]
-\end{align}
-
-\qed
-
-\beq
-d_\rvb \chi^{\rvf|c,e}(f)
-+
-\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}
-\wedge
-\wul{\chi^{\rvb|a}(b)}=0
-\eeq
-
-\beq
--\;\frac{1}{2}\vece_{\rvb|a}(b)\left[
-\ln P(c,e)
-\right]
-\wul{\chi^{\rvf|c,e}(f)}
-\wedge
-\wul{\chi^{\rvb|a}(b)}
-+
-\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}
-\wul{\chi^{\rvb|a}(b)}=0
-\eeq
-
-\beq
-\boxed{
-\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}
-=
-\frac{1}{2}\vece_{\rvb|a}(b)\left[
-\ln P(c,e)
-\right]
-\wul{\chi^{\rvf|c,e}(f)}}
-\eeq
-
-\beq
-\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}
-=
-K^{c,e}_a(b) \wul{\chi^{\rvf|c,e}(f)}
-\eeq
-where
-
-\beqa
-K^{c,e}_a(b)
-&=&\frac{1}{2}
-[\elli{\rvb|a}]^{-1}(b,b')
-P(a|c,e)
-\left[P(b'|a,c,e)-P(b'|a)
-\right]
-\\
-&=&
-\frac{1}{2}
-[\elli{\rvb|a}]^{-1}(b,b')
-\bcen
-\xymatrix{
-a
-\\
-c,e\ar[u]
-}
-\ecen
-\left(
-\bcen
-\xymatrix{
-b'
-&a\ar[l]
-\\
-&c,e\ar[lu]
-}
-\ecen
--
-\bcen
-\xymatrix{
-b'
-&a\ar[l]
-\\
-&
-}
-\ecen
-\right)
-\eeqa
-
-\beq
-\wul{\omega\indices{^{\rvf|c,e}_{\rvb|a}}(f,b)}=-
-\wul{\omega\indices{^{\rvb|a}_{\rvf|c,e}}(f,b)}
-\eeq
-
-
-\beq
-\wul{\omega\indices{^{\rvf|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}(f,s)}
-=
-K^{x_{pa(\rvt)}}_{x_{pa(\rvs)}}(s) \wul{\chi^{\rvf|x_{pa(\rvt)}}(f)}
-\eeq
-where
-
-\begin{align}
-K^{x_{pa(\rvt)}}_{x_{pa(\rvs)}}(s)
-&=&\frac{1}{2}
-[\elli{\rvs|x_{pa(\rvs)}}]^{-1}(s,s')
-P(x_{pa(\rvs)}|x_{pa(\rvt)})
-\left[P(s'|x_{pa(\rvs)},x_{pa(\rvt)})-P(s'|x_{pa(\rvs)})
-\right]
-\\
-&=&
-\frac{1}{2}
-[\elli{\rvs|x_{pa(\rvs)}}]^{-1}(s,s')
-\bcen
-\xymatrix{
-x_{pa(\rvs)}
-\\
-x_{pa(\rvt)}\ar[u]
-}
-\ecen
-\left(
-\bcen
-\xymatrix{
-s'
-&x_{pa(\rvs)}\ar[l]
-\\
-&x_{pa(\rvt)}\ar[lu]
-}
-\ecen
--
-\bcen
-\xymatrix{
-s'
-&x_{pa(\rvs)}\ar[l]
-\\
-&
-}
-\ecen
-\right)
-\end{align}
-
-
-\beq
-\wul{\omega\indices{^{\rvt|x_{pa(\rvt)}}_{\rvs|x_{pa(\rvs)}}}(x_{pa(\rvt)},x_{pa(\rvs)})}=-
-\wul{\omega\indices{^{\rvs|x_{pa(\rvs)}}_{\rvt|x_{pa(\rvt)}}}(x_{pa(\rvt)},x_{pa(\rvs)})}
-\eeq
 
